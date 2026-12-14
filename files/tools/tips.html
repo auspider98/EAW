@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tips & Envelopes · Evan &amp; Auburn wedding tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css"><style>@media print{body.labels .wrap>*:not(#lab){display:none!important}body.labels #lab{display:block}}</style>
+</head><body><div class="wrap">
+<div class="top"><div><div class="kicker">Tool · Final payments</div><h1>Tips & Envelopes</h1><p>Work out gratuities, what cash to get from the bank, and print labeled envelopes for your point person. Check each contract first, since many already include gratuity.</p></div><div class="bar" data-ea-bar></div></div>
+
+<div class="scroll"><table class="t"><thead><tr><th>Who</th><th>Name on envelope</th><th>How</th><th class="r">Rate</th><th class="r">Bill $ / people</th><th class="r">In contract?</th><th class="r">Amount</th><th class="noprint"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="bar noprint" style="margin-top:10px"><button class="btn ghost sm" id="add" type="button">+ Add someone</button><button class="btn sm" id="labels" type="button">Print envelope labels</button></div>
+<div class="out" style="margin-top:14px"><div class="stats" id="res"></div><p class="lbl" id="bills" style="margin:10px 0 0"></p></div>
+<div class="write">Copy each amount onto <b>Tips &amp; Final Payments</b> <span id="r1"></span>, and give the envelopes to the person named on <b>Point People &amp; Jobs</b> <span id="r2"></span>.</div>
+<div id="lab" class="printonly"></div>
+
+<p class="note noprint">Your entries are remembered on this device only, so you can come back and adjust. Nothing is sent anywhere. The binder is the record, so copy the results in.</p>
+</div>
+<script src="tools.js"></script>
+<script>
+{
+
+const TPL = [["Venue coordinator", "flat", 100, 0], ["Catering staff", "pct", 0, 0], ["Bartenders", "pct", 12, 0], ["Hair & makeup", "pct", 20, 0], ["Photographer", "flat", 100, 0], ["Videographer", "flat", 100, 0], ["DJ / band", "per", 75, 1], ["Officiant", "flat", 100, 0], ["Drivers", "pct", 18, 0], ["Delivery & setup crews", "per", 20, 4]];
+document.getElementById('r1').innerHTML = EA.ref(47); document.getElementById('r2').innerHTML = EA.ref(147);
+const st = EA.load('tips', null) || { rows: TPL.map(r => ({ who: r[0], name: '', how: r[1], rate: r[2] || '', basis: r[3] || '', inc: r[0] === 'Catering staff' })) };
+const amt = r => r.inc ? 0 : r.how === 'flat' ? EA.num(r.rate) : r.how === 'pct' ? EA.num(r.rate) / 100 * EA.num(r.basis) : EA.num(r.rate) * EA.num(r.basis);
+const save = () => EA.save('tips', st);
+const BILLS = [100, 50, 20, 10, 5, 1];
+const split = n => { const o = {}; let r = Math.round(n); BILLS.forEach(b => { const k = Math.floor(r / b); if (k) { o[b] = k; r -= k * b; } }); return o; };
+function totals() {
+  let tot = 0; const bills = {};
+  st.rows.forEach((r, i) => { const a = Math.round(amt(r)); tot += a; const s = split(a); Object.keys(s).forEach(b => bills[b] = (bills[b] || 0) + s[b]); const c = document.querySelector(`[data-amt="${i}"]`); if (c) c.textContent = r.inc ? 'included' : EA.money(a); });
+  document.getElementById('res').innerHTML = `<div><div class="big">${EA.money(tot)}</div><div class="lbl">Cash for tips</div></div><div><div class="big">${st.rows.filter(r => !r.inc && amt(r) > 0).length}</div><div class="lbl">Envelopes</div></div>`;
+  document.getElementById('bills').innerHTML = 'Ask the bank for: ' + BILLS.filter(b => bills[b]).map(b => `<b>${bills[b]} × $${b}</b>`).join(', ') + '.';
+}
+function draw() {
+  document.getElementById('rows').innerHTML = st.rows.map((r, i) => `<tr>
+   <td><input data-i="${i}" data-k="who" value="${EA.esc(r.who)}"></td><td><input data-i="${i}" data-k="name" value="${EA.esc(r.name)}" placeholder="optional"></td>
+   <td><select data-i="${i}" data-k="how"><option value="flat"${r.how === 'flat' ? ' selected' : ''}>Flat $</option><option value="pct"${r.how === 'pct' ? ' selected' : ''}>% of bill</option><option value="per"${r.how === 'per' ? ' selected' : ''}>$ per person</option></select></td>
+   <td class="r"><input data-i="${i}" data-k="rate" value="${EA.esc(r.rate)}" style="width:70px;text-align:right" inputmode="decimal"></td>
+   <td class="r"><input data-i="${i}" data-k="basis" value="${EA.esc(r.basis)}" style="width:90px;text-align:right" inputmode="decimal" ${r.how === 'flat' ? 'disabled placeholder="—"' : ''}></td>
+   <td class="r"><input type="checkbox" data-i="${i}" data-k="inc" ${r.inc ? 'checked' : ''}></td>
+   <td class="r money" data-amt="${i}"></td><td class="noprint"><button class="btn warn sm" data-del="${i}" type="button" aria-label="Remove">✕</button></td></tr>`).join('');
+  totals();
+}
+const rowsEl = document.getElementById('rows');
+rowsEl.addEventListener('input', e => { const t = e.target; if (!t.dataset.k) return; st.rows[t.dataset.i][t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value; save(); if (t.dataset.k === 'how') draw(); else totals(); });
+rowsEl.addEventListener('change', e => { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') { const t = e.target; st.rows[t.dataset.i][t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value; save(); draw(); } });
+rowsEl.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { st.rows.splice(+b.dataset.del, 1); save(); draw(); } });
+document.getElementById('add').onclick = () => { st.rows.push({ who: 'Someone', name: '', how: 'flat', rate: '', basis: '', inc: false }); save(); draw(); };
+document.getElementById('labels').onclick = () => {
+  const L = st.rows.filter(r => !r.inc && amt(r) > 0);
+  document.getElementById('lab').innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.25in">' + L.map(r => `<div style="border:1px dashed #999;padding:.3in;break-inside:avoid;text-align:center"><div style="font-family:var(--serif);font-size:24pt">${EA.esc(r.name || r.who)}</div><div style="font-size:10pt;letter-spacing:.2em;text-transform:uppercase;color:#6E7F6A">${EA.esc(r.name ? r.who : '')}</div><div style="font-size:16pt;margin-top:.15in">${EA.money(amt(r))}</div><div style="font-family:var(--serif);font-style:italic;margin-top:.15in">With thanks, Evan &amp; Auburn · June 3, 2028</div></div>`).join('') + '</div>';
+  document.body.classList.add('labels'); window.print(); setTimeout(() => document.body.classList.remove('labels'), 500);
+};
+draw();
+EA.header({ reset: () => { st.rows = TPL.map(r => ({ who: r[0], name: '', how: r[1], rate: r[2] || '', basis: r[3] || '', inc: r[0] === 'Catering staff' })); save(); draw(); } });
+
+}
+</script></body></html>

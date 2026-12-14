@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tent & Space Planner · Evan &amp; Auburn wedding tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head><body><div class="wrap">
+<div class="top"><div><div class="kicker">Tool · Outdoor venue</div><h1>Tent & Space Planner</h1><p>How much covered space the reception needs, and which standard tent sizes fit. Bring the result to your tent company; they'll lay it out to scale.</p></div><div class="bar" data-ea-bar></div></div>
+
+<div class="card"><div class="fields">
+ <label class="f"><span>Guests</span><input name="guests" inputmode="numeric" placeholder="e.g. 150"></label>
+ <label class="f"><span>Dinner seating</span><select name="seat"><option value="12">Round tables (≈12 sq ft/guest)</option><option value="10">Long banquet tables (≈10 sq ft/guest)</option><option value="6">Cocktail style, mostly standing (≈6 sq ft)</option></select></label>
+ <label class="f"><span>Bars</span><input name="bars" inputmode="numeric"></label>
+ <label class="f"><span>Music</span><select name="music"><option value="80">DJ (≈80 sq ft)</option><option value="200">Band (≈200 sq ft)</option><option value="0">None / outside the tent</option></select></label>
+ <label class="f"><span>Buffet or food stations</span><input name="buffet" inputmode="numeric" placeholder="0 if plated"></label>
+ <label class="f"><span><input type="checkbox" name="dance"> Dance floor</span></label>
+ <label class="f"><span><input type="checkbox" name="extras"> Cake, gift &amp; guest book tables</span></label>
+ <label class="f"><span><input type="checkbox" name="ceremony"> Ceremony also under the tent (rain plan)</span></label>
+</div></div>
+<div class="out" style="margin-top:14px"><div class="stats" id="res"></div></div>
+<h2 class="sec">Breakdown</h2><div class="scroll"><table class="t"><tbody id="bd"></tbody></table></div>
+<h2 class="sec">Standard tent sizes that fit</h2><div id="tents"></div>
+<div class="bar noprint" style="margin-top:12px"><button class="btn" type="button" id="send">Use this size in the Seating Organizer</button><span class="saved" id="sent"></span></div>
+<div class="write">Write the space needed and tent size on <b>Venue Details &amp; Rain Plan</b> <span id="r1"></span> and bring it to the tent conversation (<b>Rentals &amp; Tent questions</b> <span id="r2"></span>).</div>
+<p class="note">Planning estimates only. Tent companies also account for poles, sidewalls, lighting, heaters or fans, and walkways.</p>
+
+<p class="note noprint">Your entries are remembered on this device only, so you can come back and adjust. Nothing is sent anywhere. The binder is the record, so copy the results in.</p>
+</div>
+<script src="tools.js"></script>
+<script>
+{
+
+document.getElementById('r1').innerHTML = EA.ref(65); document.getElementById('r2').innerHTML = EA.ref(81);
+const TENTS = [[20,20],[20,30],[20,40],[30,30],[30,45],[30,60],[40,40],[40,60],[40,80],[40,100],[60,60],[60,90],[60,120],[80,120]];
+let best = null;
+const form = EA.bindForm(document.querySelector('.wrap'), 'space', { guests: '', seat: 12, bars: 1, music: 80, buffet: 0, dance: true, extras: true, ceremony: false }, v => {
+  const g = EA.num(v.guests); const rows = [];
+  rows.push(['Guest seating', g * EA.num(v.seat)]);
+  if (v.dance) { const d = Math.max(144, Math.ceil(g * 0.4 * 4.5 / 9) * 9); rows.push(['Dance floor (≈40% dancing at once)', d]); }
+  if (EA.num(v.music)) rows.push(['DJ / band', EA.num(v.music)]);
+  if (EA.num(v.bars)) rows.push([`Bar${EA.num(v.bars) > 1 ? 's' : ''}`, EA.num(v.bars) * 100]);
+  if (EA.num(v.buffet)) rows.push(['Buffet / stations', EA.num(v.buffet) * 120]);
+  if (v.extras) rows.push(['Cake, gift & guest book tables', 75]);
+  const recep = rows.reduce((s, r) => s + r[1], 0);
+  let total = recep;
+  if (v.ceremony) { const c = g * 7 + 120; rows.push(['Ceremony seating + aisle (if not reset)', c]); total += c; }
+  document.getElementById('bd').innerHTML = g ? rows.map(r => `<tr><td>${r[0]}</td><td class="r">${EA.int(r[1])} sq ft</td></tr>`).join('') + `<tr><td><b>Total</b></td><td class="r"><b>${EA.int(total)} sq ft</b></td></tr>` : '';
+  const fits = TENTS.filter(t => t[0] * t[1] >= total);
+  const comfy = TENTS.filter(t => t[0] * t[1] >= total * 1.15);
+  best = comfy[0] || fits[0] || null;
+  const cell = (n, l) => `<div><div class="big">${n}</div><div class="lbl">${l}</div></div>`;
+  document.getElementById('res').innerHTML = g ? cell(EA.int(total), 'Square feet needed') + cell(fits[0] ? fits[0][0] + '×' + fits[0][1] : 'Custom', 'Smallest tent that fits') + cell(best ? best[0] + '×' + best[1] : 'Custom', 'Comfortable size (+15%)') + cell(Math.ceil(g / 8) + ' / ' + Math.ceil(g / 10), 'Round tables of 8 / of 10') : '<div class="lbl">Enter your guest count to start.</div>';
+  document.getElementById('tents').innerHTML = g ? '<div class="bar">' + TENTS.map(t => { const a = t[0] * t[1]; const ok = a >= total; return `<span class="pill${ok ? '' : ' warn'}" style="${ok ? '' : 'opacity:.55'}">${t[0]}×${t[1]} ft · ${EA.int(a)} sq ft ${ok ? (best && t === best ? '★' : '✓') : '✕'}</span>`; }).join('') + '</div>' : '';
+});
+document.getElementById('send').onclick = () => { if (!best) return; EA.save('space-result', { w: best[0], l: best[1] }); document.getElementById('sent').textContent = ` Saved: ${best[0]}×${best[1]} ft. Open the Seating Organizer to use it.`; };
+EA.header({ reset: () => form.reset() });
+
+}
+</script></body></html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key Dates Calculator · Evan &amp; Auburn wedding tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head><body><div class="wrap">
+<div class="top"><div><div class="kicker">Tool · Timeline</div><h1>Key Dates Calculator</h1><p>Work backward from the wedding date to every deadline, including the marriage-license window for your county. Add them all to your phone's calendar in one tap.</p></div><div class="bar" data-ea-bar></div></div>
+
+<div class="grid">
+ <div class="card"><h3 style="font-size:22px;margin-bottom:8px">The wedding</h3><div class="fields">
+  <label class="f"><span>Wedding date</span><input type="date" name="date"></label>
+  <label class="f"><span>Save-the-dates (months before)</span><input name="std" inputmode="decimal"></label>
+  <label class="f"><span>Invitations (weeks before)</span><input name="inv" inputmode="decimal"></label>
+  <label class="f"><span>RSVP deadline (weeks before)</span><input name="rsvp" inputmode="decimal"></label>
+  <label class="f"><span>Final headcount (days before)</span><input name="final" inputmode="numeric"></label>
+  <label class="f"><span>Hotel block cutoff (days before)</span><input name="hotel" inputmode="numeric"></label>
+ </div></div>
+ <div class="card"><h3 style="font-size:22px;margin-bottom:8px">Marriage license (from your county)</h3><div class="fields">
+  <label class="f"><span>Waiting period (days)</span><input name="wait" inputmode="numeric"></label>
+  <label class="f"><span>License valid for (days)</span><input name="valid" inputmode="numeric"></label>
+  <label class="f"><span>Safety margin (days)</span><input name="margin" inputmode="numeric"></label>
+ </div><p class="note">Look these up with the county clerk where the ceremony takes place. Every state and county is different.</p></div>
+</div>
+<h2 class="sec">Your dates</h2><div class="scroll"><table class="t"><thead><tr><th>Date</th><th>Day</th><th>What</th><th>Binder</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="bar noprint" style="margin-top:12px"><button class="btn" id="ics" type="button">Add all to my calendar (.ics)</button></div>
+<div class="write">Copy these onto <b>Important Dates</b> <span id="r1"></span> and each month's calendar page in Tab 02, and write the license window on <b>Marriage License</b> <span id="r2"></span>.</div>
+
+<p class="note noprint">Your entries are remembered on this device only, so you can come back and adjust. Nothing is sent anywhere. The binder is the record, so copy the results in.</p>
+</div>
+<script src="tools.js"></script>
+<script>
+{
+
+document.getElementById('r1').innerHTML = EA.ref(9); document.getElementById('r2').innerHTML = EA.ref(107);
+const D = s => { const [y, m, d] = (s || '').split('-').map(Number); return y ? new Date(y, m - 1, d) : null; };
+const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const addM = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
+const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const ymd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+let items = [];
+const form = EA.bindForm(document.querySelector('.wrap'), 'dates', { date: EA.wedding.date, std: 7, inv: 7, rsvp: 4, final: 21, hotel: 30, wait: 1, valid: 60, margin: 7 }, v => {
+  const W = D(v.date); if (!W) return;
+  const wait = EA.num(v.wait), valid = EA.num(v.valid), margin = EA.num(v.margin);
+  items = [
+    [addM(W, -EA.num(v.std)), 'Mail save-the-dates', 11],
+    [add(W, -Math.round(EA.num(v.inv) * 7)), 'Mail invitations', 125],
+    [add(W, -EA.num(v.hotel)), 'Hotel block cutoff (confirm in the contract)', 131],
+    [add(W, -Math.round(EA.num(v.rsvp) * 7)), 'RSVP deadline (print this on the card)', 59],
+    [add(W, -EA.num(v.final)), 'Final headcount to caterer (check the contract)', 112],
+    valid ? [add(W, -(valid - 1)), 'Marriage license: earliest day to apply (still valid on the wedding day)', 107] : null,
+    [add(W, -(wait + margin)), 'Marriage license: apply by this date (waiting period + margin)', 107],
+    [add(W, -1), 'Rehearsal & rehearsal dinner', 140],
+    [W, 'Wedding day', 6],
+    [add(W, 90), 'Thank-you notes finished (goal)', 60],
+  ].filter(Boolean).sort((a, b) => a[0] - b[0]);
+  const bad = valid && wait + margin > valid - 1;
+  document.getElementById('list').innerHTML = items.map(i => `<tr><td><b>${fmt(i[0])}</b></td><td class="lbl">${i[0].toLocaleDateString('en-US', { weekday: 'short' })}</td><td>${i[1]}</td><td>${EA.ref(i[2])}</td></tr>`).join('') +
+    (bad ? '<tr><td colspan="4"><div class="warnbox">The license window is too narrow with this margin. Lower the margin or check the county rules.</div></td></tr>' : '');
+});
+document.getElementById('ics').onclick = () => {
+  const ev = items.map((i, n) => ['BEGIN:VEVENT', `UID:ea-wedding-${n}-${ymd(i[0])}@planner`, `DTSTAMP:${ymd(new Date())}T000000Z`, `DTSTART;VALUE=DATE:${ymd(i[0])}`, `DTEND;VALUE=DATE:${ymd(add(i[0], 1))}`, `SUMMARY:Wedding: ${i[1].replace(/[,;]/g, ' ')}`, `DESCRIPTION:Binder page ${i[2]}`, 'END:VEVENT'].join('\r\n'));
+  EA.download('wedding-key-dates.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Evan and Auburn//Wedding Tools//EN', ...ev, 'END:VCALENDAR'].join('\r\n'), 'text/calendar');
+};
+EA.header({ reset: () => form.reset() });
+
+}
+</script></body></html>

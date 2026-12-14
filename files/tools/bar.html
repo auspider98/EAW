@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bar Calculator · Evan &amp; Auburn wedding tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head><body><div class="wrap">
+<div class="top"><div><div class="kicker">Tool · Reception</div><h1>Bar Calculator</h1><p>Estimate how much to buy if you're supplying the alcohol, or check a caterer's bar quote. These are planning estimates, so confirm with your bartender.</p></div><div class="bar" data-ea-bar></div></div>
+
+<div class="card"><div class="fields">
+ <label class="f"><span>Adult guests (21+)</span><input name="adults" inputmode="numeric" placeholder="e.g. 130"></label>
+ <label class="f"><span>Hours the bar is open</span><input name="hours" inputmode="decimal"></label>
+ <label class="f"><span>Guests who drink: <b id="dk"></b></span><input type="range" name="drink" min="40" max="100" step="5"></label>
+ <label class="f"><span>Bar type</span><select name="type"><option value="full">Full bar</option><option value="bw">Beer &amp; wine</option><option value="wine">Wine only</option></select></label>
+ <label class="f"><span><input type="checkbox" name="toast"> Champagne toast for everyone</span></label>
+ <label class="f"><span><input type="checkbox" name="hot"> Outdoors in warm weather (more ice)</span></label>
+ <label class="f"><span><input type="checkbox" name="buffer"> Add 10% extra</span></label>
+</div></div>
+<div class="out" style="margin-top:14px"><div class="stats" id="res"></div></div>
+<h2 class="sec">Shopping list</h2><div class="scroll"><table class="t"><thead><tr><th>Item</th><th class="r">Amount</th><th>How we got there</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="write">Write the bar plan on <b>Menu &amp; Bar</b> <span id="r1"></span> and the cost in the Catering &amp; Bar worksheet <span id="r2"></span>.</div>
+<p class="note">Rules of thumb used: about 2 drinks per drinking guest in the first hour and 1 per hour after, 5 glasses of wine per 750 ml bottle, about 16 cocktails (1.5 oz pours) per 750 ml of liquor, and 8 toast pours per bottle of sparkling wine. Ask whether unopened bottles can be returned.</p>
+
+<p class="note noprint">Your entries are remembered on this device only, so you can come back and adjust. Nothing is sent anywhere. The binder is the record, so copy the results in.</p>
+</div>
+<script src="tools.js"></script>
+<script>
+{
+
+document.getElementById('r1').innerHTML = EA.ref(112); document.getElementById('r2').innerHTML = EA.ref(40, 'pp. 40–44');
+const MIX = { full: { wine: .45, beer: .35, liq: .20 }, bw: { wine: .55, beer: .45, liq: 0 }, wine: { wine: 1, beer: 0, liq: 0 } };
+const form = EA.bindForm(document.querySelector('.wrap'), 'bar', { adults: '', hours: 5, drink: 80, type: 'full', toast: true, hot: true, buffer: true }, v => {
+  const a = EA.num(v.adults), h = Math.max(1, EA.num(v.hours)), dk = EA.num(v.drink) / 100;
+  document.getElementById('dk').textContent = Math.round(dk * 100) + '%';
+  const buf = v.buffer ? 1.1 : 1, m = MIX[v.type];
+  const drinks = a * dk * (2 + (h - 1)) * buf;
+  const wine = Math.ceil(drinks * m.wine / 5), beer = drinks * m.beer, liq = Math.ceil(drinks * m.liq / 16);
+  const toast = v.toast ? Math.ceil(a / 8 * buf) : 0, ice = Math.ceil(a * (v.hot ? 2 : 1.25));
+  const rows = [];
+  if (m.wine) rows.push(['Wine (750 ml bottles)', `${wine}: about ${Math.round(wine * .6)} white/rosé + ${wine - Math.round(wine * .6)} red`, `${EA.int(drinks * m.wine)} glasses ÷ 5`]);
+  if (m.beer) rows.push(['Beer', `${Math.ceil(beer / 24)} cases of 24`, `${EA.int(beer)} beers`]);
+  if (m.liq) rows.push(['Liquor (750 ml bottles)', `${liq}`, `${EA.int(drinks * m.liq)} cocktails ÷ 16`]);
+  if (m.liq) rows.push(['Mixers', `${Math.ceil(liq * 3)} liters`, 'about 3 L per bottle of liquor']);
+  if (toast) rows.push(['Sparkling wine for the toast', `${toast} bottles`, `${EA.int(a)} guests ÷ 8 pours`]);
+  rows.push(['Ice', `${EA.int(ice)} lb`, v.hot ? '2 lb per guest outdoors' : '1.25 lb per guest']);
+  rows.push(['Water & soft drinks', `${EA.int(a * h * .75)} servings`, 'everyone drinks water, especially outdoors']);
+  document.getElementById('list').innerHTML = a ? rows.map(r => `<tr><td>${r[0]}</td><td class="r"><b>${r[1]}</b></td><td class="lbl">${r[2]}</td></tr>`).join('') : '';
+  const cell = (n, l) => `<div><div class="big">${n}</div><div class="lbl">${l}</div></div>`;
+  document.getElementById('res').innerHTML = a ? cell(EA.int(drinks), 'Drinks served (estimate)') + (m.wine ? cell(wine, 'Bottles of wine') : '') + (m.beer ? cell(Math.ceil(beer / 24), 'Cases of beer') : '') + (m.liq ? cell(liq, 'Bottles of liquor') : '') : '<div class="lbl">Enter the number of adult guests to start.</div>';
+});
+EA.header({ reset: () => form.reset() });
+
+}
+</script></body></html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Comparer · Evan &amp; Auburn wedding tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head><body><div class="wrap">
+<div class="top"><div><div class="kicker">Tool · Vendors</div><h1>Quote Comparer</h1><p>Turn three different-looking quotes into true all-in prices, with service charge, gratuity, tax and fees included, so you compare like with like.</p></div><div class="bar" data-ea-bar></div></div>
+
+<div class="card noprint"><div class="fields" style="max-width:520px">
+ <label class="f"><span>What are you comparing?</span><input name="what" placeholder="e.g. Caterers"></label>
+ <label class="f"><span>Guest count to price for</span><input name="guests" inputmode="numeric" placeholder="e.g. 150"></label>
+</div></div>
+<div class="grid" id="q" style="margin-top:14px"></div>
+<div class="out" style="margin-top:14px" id="res"></div>
+<div class="write">Write each all-in total in the <b>Price</b> row of the <b>Compare options</b> grid on that vendor's questions page, for example the Caterer &amp; Bar page <span id="r1"></span>. The vendor pages start at <span id="r2"></span>.</div>
+
+<p class="note noprint">Your entries are remembered on this device only, so you can come back and adjust. Nothing is sent anywhere. The binder is the record, so copy the results in.</p>
+</div>
+<script src="tools.js"></script>
+<script>
+{
+
+const N = 3, def = { what: '', guests: '' };
+const box = document.getElementById('q');
+for (let i = 1; i <= N; i++) {
+  Object.assign(def, { ['n' + i]: '', ['m' + i]: 'pp', ['p' + i]: '', ['s' + i]: '', ['g' + i]: '', ['gi' + i]: false, ['t' + i]: '', ['ts' + i]: true, ['x' + i]: '' });
+  box.insertAdjacentHTML('beforeend', `<div class="card"><div class="kicker">Option ${i}</div><div class="fields" style="grid-template-columns:1fr 1fr;margin-top:8px">
+   <label class="f" style="grid-column:span 2"><span>Vendor</span><input name="n${i}"></label>
+   <label class="f"><span>Priced</span><select name="m${i}"><option value="pp">Per person</option><option value="flat">Flat total</option></select></label>
+   <label class="f"><span>Price ($)</span><input name="p${i}" inputmode="decimal"></label>
+   <label class="f"><span>Service charge %</span><input name="s${i}" inputmode="decimal"></label>
+   <label class="f"><span>Sales tax %</span><input name="t${i}" inputmode="decimal"></label>
+   <label class="f"><span>Gratuity % (if extra)</span><input name="g${i}" inputmode="decimal"></label>
+   <label class="f"><span>Fees: delivery, setup… ($)</span><input name="x${i}" inputmode="decimal"></label>
+   <label class="f" style="grid-column:span 2"><span><input type="checkbox" name="gi${i}"> Gratuity already included</span></label>
+   <label class="f" style="grid-column:span 2"><span><input type="checkbox" name="ts${i}"> Tax applies to the service charge</span></label>
+  </div><div class="out" style="margin-top:10px;padding:12px" data-o="${i}"></div></div>`);
+}
+document.getElementById('r1').innerHTML = EA.ref(73); document.getElementById('r2').innerHTML = EA.ref(67);
+const form = EA.bindForm(document.querySelector('.wrap'), 'quotes', def, v => {
+  const g = EA.num(v.guests); const tots = [];
+  for (let i = 1; i <= N; i++) {
+    const p = EA.num(v['p' + i]); const el = document.querySelector(`[data-o="${i}"]`);
+    if (!p) { el.innerHTML = '<span class="lbl">Enter a price</span>'; continue; }
+    const base = v['m' + i] === 'pp' ? p * g : p;
+    const svc = base * EA.num(v['s' + i]) / 100, grat = v['gi' + i] ? 0 : base * EA.num(v['g' + i]) / 100;
+    const tax = (base + (v['ts' + i] ? svc : 0)) * EA.num(v['t' + i]) / 100, fees = EA.num(v['x' + i]);
+    const tot = base + svc + grat + tax + fees; tots.push({ i, name: v['n' + i] || 'Option ' + i, tot });
+    el.innerHTML = `<div class="big money" style="font-size:32px">${EA.money(tot)}</div><div class="lbl">all-in${g ? ' · ' + EA.money(tot / g, true) + ' per guest' : ''}</div>
+      <div class="lbl" style="margin-top:6px">Base ${EA.money(base)} · service ${EA.money(svc)} · gratuity ${EA.money(grat)} · tax ${EA.money(tax)} · fees ${EA.money(fees)}</div>`;
+  }
+  const r = document.getElementById('res');
+  if (tots.length < 2) { r.innerHTML = '<span class="lbl">Fill in at least two options to compare.</span>'; return; }
+  tots.sort((a, b) => a.tot - b.tot);
+  r.innerHTML = `<b>${EA.esc(tots[0].name)}</b> is the lowest all-in at <b>${EA.money(tots[0].tot)}</b>, ` + tots.slice(1).map(t => `${EA.esc(t.name)} is ${EA.money(t.tot - tots[0].tot)} more`).join(', ') + '.<br><span class="lbl">Lowest isn\'t always best. Check what each one includes, using the questions on the vendor page.</span>';
+});
+EA.header({ reset: () => form.reset() });
+
+}
+</script></body></html>

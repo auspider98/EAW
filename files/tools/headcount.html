@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headcount & Cost Estimator · Evan &amp; Auburn wedding tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head><body><div class="wrap">
+<div class="top"><div><div class="kicker">Tool · Guests</div><h1>Headcount & Cost Estimator</h1><p>How many invited guests will actually come, what that means for meals and tables, and what each guest really costs.</p></div><div class="bar" data-ea-bar></div></div>
+
+<div class="grid">
+ <div class="card"><h3 style="font-size:22px;margin-bottom:8px">Guests</h3><div class="fields">
+  <label class="f"><span>People invited</span><input name="invited" inputmode="numeric" placeholder="e.g. 180"></label>
+  <label class="f"><span>Expected to decline: <b id="dv"></b></span><input type="range" name="decline" min="5" max="35" step="1"></label>
+  <label class="f"><span>Children (kids' meals)</span><input name="kids" inputmode="numeric"></label>
+  <label class="f"><span>Vendor meals</span><input name="vendors" inputmode="numeric"></label>
+  <label class="f"><span>Seats per table</span><select name="seats"><option value="8">8 (60" round)</option><option value="10">10 (60"–72" round)</option><option value="12">12 (72" round)</option></select></label>
+ </div></div>
+ <div class="card"><h3 style="font-size:22px;margin-bottom:8px">Cost per person (from quotes)</h3><div class="fields">
+  <label class="f"><span>Food ($/person)</span><input name="food" inputmode="decimal"></label>
+  <label class="f"><span>Bar ($/person)</span><input name="bar" inputmode="decimal"></label>
+  <label class="f"><span>Rentals ($/person)</span><input name="rent" inputmode="decimal" placeholder="chairs, linens, settings"></label>
+  <label class="f"><span>Service charge %</span><input name="svc" inputmode="decimal"></label>
+  <label class="f"><span>Sales tax %</span><input name="tax" inputmode="decimal"></label>
+ </div></div>
+</div>
+<div class="out" style="margin-top:14px"><div class="stats" id="res"></div><p class="lbl" id="range" style="margin:10px 0 0"></p></div>
+<div class="write">Write the expected count on the <b>Headcount Planner</b> <span id="r1"></span>, meal counts on the <b>RSVP Tally</b> <span id="r2"></span>, and per-person costs in the Catering &amp; Bar worksheet <span id="r3"></span>.</div>
+<p class="note">Decline rates vary: local, close-knit lists often run near 10%, while lists with many travelers run 20% or more.</p>
+
+<p class="note noprint">Your entries are remembered on this device only, so you can come back and adjust. Nothing is sent anywhere. The binder is the record, so copy the results in.</p>
+</div>
+<script src="tools.js"></script>
+<script>
+{
+
+document.getElementById('r1').innerHTML = EA.ref(49); document.getElementById('r2').innerHTML = EA.ref(59); document.getElementById('r3').innerHTML = EA.ref(40, 'pp. 40–44');
+const form = EA.bindForm(document.querySelector('.wrap'), 'headcount', { invited: '', decline: 15, kids: '', vendors: 6, seats: 8, food: '', bar: '', rent: '', svc: 20, tax: 7 }, v => {
+  const inv = EA.num(v.invited), d = EA.num(v.decline) / 100;
+  document.getElementById('dv').textContent = Math.round(d * 100) + '%';
+  const exp = Math.round(inv * (1 - d)), meals = exp + EA.num(v.vendors), tables = Math.ceil(exp / (EA.num(v.seats) || 8));
+  const per = ((EA.num(v.food) + EA.num(v.bar)) * (1 + EA.num(v.svc) / 100) + EA.num(v.rent)) * (1 + EA.num(v.tax) / 100);
+  const cell = (n, l) => `<div><div class="big">${n}</div><div class="lbl">${l}</div></div>`;
+  document.getElementById('res').innerHTML = inv ? cell(EA.int(exp), 'Expected guests') + cell(EA.int(meals), 'Meals incl. vendors' + (EA.num(v.kids) ? ` (${EA.int(EA.num(v.kids))} kids')` : '')) + cell(EA.int(tables), `Guest tables of ${v.seats}`) +
+    (per ? cell(EA.money(per), 'All-in cost per guest') + cell(EA.money(per * meals), 'Estimated total') : '') : '<div class="lbl">Enter the number of people invited to start.</div>';
+  document.getElementById('range').innerHTML = inv ? `Planning range: <b>${EA.int(inv * 0.8)}–${EA.int(inv * 0.9)}</b> guests if 10–20% decline.` + (per ? ` Each guest you add costs about <b>${EA.money(per)}</b> in food, drink and rentals alone.` : '') : '';
+});
+EA.header({ reset: () => form.reset() });
+
+}
+</script></body></html>

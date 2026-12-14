@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget Splitter · Evan &amp; Auburn wedding tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head><body><div class="wrap">
+<div class="top"><div><div class="kicker">Tool · Budget</div><h1>Budget Splitter</h1><p>Enter your total and see what each category gets. Adjust the percentages to match your priorities; the typical split is a starting point.</p></div><div class="bar" data-ea-bar></div></div>
+
+<div class="card noprint" id="f"><div class="fields">
+ <label class="f"><span>Total budget ($)</span><input name="total" inputmode="decimal" placeholder="e.g. 35,000"></label>
+ <label class="f"><span>Expected guests (optional)</span><input name="guests" inputmode="numeric" placeholder="e.g. 140"></label>
+</div></div>
+<div class="out" style="margin-top:14px"><div class="stats" id="sum"></div></div>
+<h2 class="sec">By category</h2>
+<div class="scroll"><table class="t" id="tbl"><thead><tr><th>Category</th><th class="r">Typical</th><th class="r" style="width:96px">Your %</th><th class="r">Starting estimate</th><th class="r">Per guest</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<div id="warn"></div>
+<div class="write">Write each <b>Your %</b> and <b>Starting estimate</b> on the <b>Budget Guide</b> <span id="r1"></span>, the total in its box, and the contributions on the <b>Budget Overview</b> <span id="r2"></span>.</div>
+
+<p class="note noprint">Your entries are remembered on this device only, so you can come back and adjust. Nothing is sent anywhere. The binder is the record, so copy the results in.</p>
+</div>
+<script src="tools.js"></script>
+<script>
+{
+
+const CATS = [{"id": "venue", "name": "Venue & Site Fees", "pct": 15}, {"id": "catering", "name": "Catering & Bar", "pct": 30}, {"id": "rentals", "name": "Rentals & Tent", "pct": 5}, {"id": "photo", "name": "Photo & Video", "pct": 12}, {"id": "music", "name": "Music & Entertainment", "pct": 6}, {"id": "flowers", "name": "Flowers & D\u00e9cor", "pct": 9}, {"id": "attire", "name": "Attire & Beauty", "pct": 7}, {"id": "cake", "name": "Cake & Desserts", "pct": 2}, {"id": "stationery", "name": "Stationery & Postage", "pct": 2}, {"id": "rings", "name": "Rings", "pct": 3}, {"id": "ceremony", "name": "Officiant & License", "pct": 1}, {"id": "transport", "name": "Transportation", "pct": 2}, {"id": "gifts", "name": "Gifts & Favors", "pct": 2}, {"id": "misc", "name": "Cushion & Misc.", "pct": 4}];
+const tb = document.querySelector('#tbl tbody');
+tb.innerHTML = CATS.map(c => `<tr><td>${c.name}</td><td class="r lbl">${c.pct}%</td><td class="r"><input name="pct_${c.id}" inputmode="decimal" style="width:80px;text-align:right"></td><td class="r money" data-est="${c.id}"></td><td class="r money lbl" data-pg="${c.id}"></td></tr>`).join('');
+document.getElementById('r1').innerHTML = EA.ref(38); document.getElementById('r2').innerHTML = EA.ref(39);
+const defaults = { total: '', guests: '' }; CATS.forEach(c => defaults['pct_' + c.id] = c.pct);
+const root = document.querySelector('.wrap');
+const form = EA.bindForm(root, 'budget', defaults, v => {
+  const total = EA.num(v.total), g = EA.num(v.guests);
+  let sumPct = 0;
+  CATS.forEach(c => {
+    const p = EA.num(v['pct_' + c.id]); sumPct += p;
+    const est = total * p / 100;
+    root.querySelector(`[data-est="${c.id}"]`).textContent = total ? EA.money(est) : '—';
+    root.querySelector(`[data-pg="${c.id}"]`).textContent = total && g ? EA.money(est / g) : '';
+  });
+  document.querySelector('#tbl tfoot').innerHTML = `<tr><td><b>Total</b></td><td></td><td class="r"><b>${+sumPct.toFixed(1)}%</b></td><td class="r money"><b>${total ? EA.money(total * sumPct / 100) : '—'}</b></td><td class="r money lbl">${total && g ? EA.money(total * sumPct / 100 / g) : ''}</td></tr>`;
+  document.getElementById('warn').innerHTML = Math.abs(sumPct - 100) > 0.05 ? `<div class="warnbox">Your percentages add up to <b>${+sumPct.toFixed(1)}%</b>. Adjust them until they total 100%.</div>` : '';
+  const cushion = total * EA.num(v.pct_misc) / 100;
+  document.getElementById('sum').innerHTML =
+    `<div><div class="big money">${total ? EA.money(total) : '—'}</div><div class="lbl">Total budget</div></div>` +
+    `<div><div class="big money">${total && g ? EA.money(total / g) : '—'}</div><div class="lbl">All-in cost per guest</div></div>` +
+    `<div><div class="big money">${total ? EA.money(total * EA.num(v.pct_catering) / 100) : '—'}</div><div class="lbl">Catering & bar (biggest line)</div></div>` +
+    `<div><div class="big money">${total ? EA.money(cushion) : '—'}</div><div class="lbl">Cushion for surprises</div></div>`;
+});
+EA.header({ reset: () => form.reset() });
+
+}
+</script></body></html>

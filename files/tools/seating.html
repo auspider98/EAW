@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table &amp; Seating Organizer · Evan &amp; Auburn wedding tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+<style>
+.layout{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.planbox{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px}
+.palette{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.palette button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;min-height:34px;cursor:pointer}
+.palette button:hover{border-color:var(--acc);color:var(--acc)}
+.palette .sep{width:1px;background:var(--line);margin:0 4px}
+svg#plan{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#FBFCFA;border-radius:8px}
+#plan .item{cursor:grab}
+#plan .item.sel .body{stroke:var(--acc);stroke-width:.25}
+#plan .item.over .body{fill:#F7EEE8}
+#plan .item.drop .body{fill:#DDE7DA}
+#plan text{font-family:var(--sans);pointer-events:none}
+.side{display:grid;gap:14px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.panel h3{font-size:22px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+.panel h3 small{font-family:var(--sans);font-size:13px;color:var(--mut)}
+.glist{max-height:460px;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
+.g{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line);cursor:grab;-webkit-user-select:none;user-select:none}
+.g.sel{background:var(--tint)}
+.g .nm{flex:1;line-height:1.25}
+.g .nm small{display:block;color:var(--mut);font-size:12px}
+.g select{width:auto;font-size:13px;padding:4px 6px}
+.badge{font-size:12px;border-radius:99px;padding:1px 8px;background:var(--tint);white-space:nowrap}
+.dragghost{position:fixed;z-index:99;pointer-events:none;background:var(--acc);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;transform:translate(-50%,-130%);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.dlg-bg{position:fixed;inset:0;background:rgba(20,24,20,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
+.dlg{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.dlg h2{font-size:28px;margin-bottom:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.counts div{background:var(--tint);border-radius:10px;padding:8px;text-align:center}
+.counts b{display:block;font-family:var(--serif);font-size:26px;font-weight:400;line-height:1}
+.counts span{font-size:11px;color:var(--mut)}
+.seated-list{margin:6px 0 0;padding:0;list-style:none}
+.seated-list li{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+#print{display:none}
+@media print{
+  body.printing .wrap{display:none}
+  body.printing #print{display:block}
+  #print .pg{break-after:page}
+  #print .pg:last-child{break-after:auto}
+  #print h1{font-family:var(--serif);font-weight:300;font-size:30pt;margin:0 0 4pt}
+  #print .k{font-size:8pt;letter-spacing:.2em;text-transform:uppercase;color:#6E7F6A}
+  #print table{width:100%;border-collapse:collapse;font-size:10pt}
+  #print th{text-align:left;font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;border-bottom:1pt solid #222;padding:4pt}
+  #print td{border-bottom:.5pt solid #ccc;padding:4pt}
+  #print .cols{columns:2;column-gap:.3in}
+  #print .tb{break-inside:avoid;margin-bottom:12pt}
+  #print .tb h3{font-family:var(--serif);font-size:16pt;font-weight:500;border-bottom:1pt solid #222;margin:0 0 3pt;display:flex;justify-content:space-between}
+  #print .tb h3 small{font-family:var(--sans);font-size:8pt;color:#666}
+  #print .letter{font-family:var(--serif);font-size:14pt;color:#6E7F6A;padding-top:6pt}
+  #print .solo h1{font-size:48pt;text-align:center;margin-top:.6in}
+  #print .solo .lines div{border-bottom:.6pt solid #999;height:.42in;display:flex;align-items:flex-end;font-size:14pt;padding-bottom:4pt}
+}
+</style></head>
+<body><div class="wrap">
+<div class="top"><div><div class="kicker">Tool · Reception</div><h1>Table &amp; Seating Organizer</h1>
+<p>Lay out the room, import your guest list, and seat everyone by dragging guests onto tables. Then print what you need for the binder, the caterer and the escort-card table.</p></div>
+<div class="bar" data-ea-bar>
+ <button class="btn sm" type="button" id="bImport">Import guests</button>
+ <button class="btn ghost sm" type="button" id="bPrint">Print…</button>
+ <button class="btn ghost sm" type="button" id="bSave">Save layout file</button>
+ <button class="btn ghost sm" type="button" id="bOpen">Open layout file</button>
+ <input type="file" id="fOpen" accept=".json,application/json" hidden>
+</div></div>
+
+<div class="layout">
+ <div>
+  <div class="planbox">
+   <div class="palette" id="pal"></div>
+   <svg id="plan" role="img" aria-label="Floor plan"></svg>
+   <div class="bar" style="margin-top:8px;align-items:center;justify-content:space-between">
+    <div class="bar" style="align-items:center"><span class="lbl">Room</span>
+     <input id="rw" inputmode="numeric" style="width:70px" aria-label="Room width in feet"><span class="lbl">×</span>
+     <input id="rl" inputmode="numeric" style="width:70px" aria-label="Room length in feet"><span class="lbl">ft</span>
+     <button class="btn ghost sm" type="button" id="bTent" hidden>Use tent planner size</button></div>
+    <div class="bar"><button class="btn ghost sm" type="button" id="bAuto">Quick-add tables…</button><button class="btn ghost sm" type="button" id="bFill">Seat unseated guests…</button></div>
+   </div>
+  </div>
+  <div class="write">When it's final, copy each table onto the <b>Seating Chart</b> pages <span id="r1"></span> and the room onto the <b>Floor Plan</b> <span id="r2"></span>. Use <b>Save layout file</b> to keep a copy you can reopen later or on another device.</div>
+ </div>
+ <div class="side">
+  <div class="panel" id="selPanel"><h3>Select a table <small>tap or click one</small></h3><p class="lbl" style="margin:0">Drag tables to move them. Drag a guest from the list onto a table to seat them, or tap a guest and then tap a table.</p></div>
+  <div class="panel">
+   <h3>Guests <small id="gsum"></small></h3>
+   <div class="counts" id="counts"></div>
+   <div class="bar" style="margin-top:10px"><input id="gq" placeholder="Search guests" autocomplete="off" style="flex:1;min-width:140px">
+    <select id="gf" style="width:auto"><option value="all">All</option><option value="un">Not seated</option><option value="seated">Seated</option></select></div>
+   <div class="glist" id="glist"></div>
+   <div class="bar" style="margin-top:8px"><button class="btn ghost sm" type="button" id="bAddG">+ Add guest</button><button class="btn ghost sm" type="button" id="bCsv">Export seating CSV</button></div>
+  </div>
+ </div>
+</div>
+<p class="note">Your layout is remembered on this device. Save a layout file to back it up, share it, or move it to another device. Nothing is uploaded anywhere.</p>
+</div>
+<div id="print"></div>
+
+<script src="tools.js"></script>
+<script>
+{
+/* ───────── catalog (sizes in feet) ───────── */
+const K = {
+  round60: { label: 'Round 60"', shape: 'circle', d: 5, seats: 8, max: 10, guest: true },
+  round72: { label: 'Round 72"', shape: 'circle', d: 6, seats: 10, max: 12, guest: true },
+  banquet6: { label: 'Banquet 6\'', shape: 'rect', w: 6, h: 2.5, seats: 6, max: 8, guest: true, sides: 2 },
+  banquet8: { label: 'Banquet 8\'', shape: 'rect', w: 8, h: 2.5, seats: 8, max: 10, guest: true, sides: 2 },
+  sweet: { label: 'Sweetheart', shape: 'rect', w: 4, h: 2.5, seats: 2, max: 2, guest: true, sides: 1, name: 'Sweetheart' },
+  head: { label: 'Head table', shape: 'rect', w: 16, h: 2.5, seats: 10, max: 24, guest: true, sides: 1, name: 'Head table', resize: true },
+  dance: { label: 'Dance floor', shape: 'rect', w: 16, h: 16, resize: true, fill: '#F1EEE6', name: 'Dance floor' },
+  stage: { label: 'Band / DJ', shape: 'rect', w: 10, h: 6, resize: true, fill: '#ECEFF1', name: 'DJ' },
+  bar: { label: 'Bar', shape: 'rect', w: 8, h: 3, resize: true, fill: '#EEF2EC', name: 'Bar' },
+  cake: { label: 'Cake', shape: 'circle', d: 3, fill: '#FFF', name: 'Cake' },
+  gifts: { label: 'Gifts / cards', shape: 'rect', w: 6, h: 2.5, fill: '#FFF', name: 'Gifts' },
+  buffet: { label: 'Buffet', shape: 'rect', w: 8, h: 2.5, resize: true, fill: '#FFF', name: 'Buffet' },
+  escort: { label: 'Escort cards', shape: 'rect', w: 6, h: 2.5, fill: '#FFF', name: 'Escort cards' },
+  door: { label: 'Entrance', shape: 'rect', w: 6, h: 1, fill: '#5F7360', name: 'Entrance' },
+};
+const PAL = [['round60', 'round72', 'banquet6', 'banquet8', 'sweet', 'head'], ['dance', 'stage', 'bar', 'buffet', 'cake', 'gifts', 'escort', 'door']];
+const $ = s => document.querySelector(s), esc = EA.esc;
+const uid = p => p + Math.random().toString(36).slice(2, 9);
+const DEF = () => ({ v: 1, room: { w: 40, l: 60 }, items: [{ id: uid('i'), kind: 'dance', x: 20, y: 34, w: 16, h: 16, name: 'Dance floor' }, { id: uid('i'), kind: 'sweet', x: 20, y: 22, name: 'Sweetheart', seats: 2 }], guests: [] });
+let S = EA.load('seating', null) || DEF();
+let sel = null, selGuest = null;
+const save = () => EA.save('seating', S);
+const kind = it => K[it.kind] || K.round60;
+const isGuestTable = it => !!kind(it).guest;
+const dims = it => { const k = kind(it); if (k.shape === 'circle') return { w: k.d, h: k.d }; const w = it.w || k.w, h = it.h || k.h; return it.rot ? { w: h, h: w } : { w, h }; };
+const cap = it => +(it.seats != null ? it.seats : kind(it).seats) || 0;
+const used = id => S.guests.filter(g => g.table === id).reduce((s, g) => s + (+g.size || 1), 0);
+const tName = it => it.name || (it.num ? 'Table ' + it.num : kind(it).label);
+function renumber() { let n = 0; S.items.filter(it => isGuestTable(it) && !kind(it).sides || (it.kind.startsWith('banquet'))).forEach(it => { if (!it.custom) it.num = ++n; }); }
+const lastName = name => {
+  let s = String(name || '').replace(/\(.*?\)/g, ' ').replace(/\b(mr|mrs|ms|miss|dr|rev|the|and|family|jr|sr|ii|iii|guest)\b\.?/gi, ' ').replace(/[&+,]/g, ' ').trim().split(/\s+/);
+  return s.length ? s[s.length - 1] : String(name || '');
+};
+
+/* ───────── palette ───────── */
+$('#pal').innerHTML = PAL.map(g => g.map(k => `<button type="button" data-add="${k}">+ ${K[k].label}</button>`).join('')).join('<span class="sep"></span>');
+$('#pal').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return; addItem(b.dataset.add); };
+function addItem(k, x, y) {
+  const c = K[k]; const it = { id: uid('i'), kind: k, x: x ?? S.room.w / 2, y: y ?? 6, rot: 0 };
+  if (c.guest) it.seats = c.seats; if (c.name) it.name = c.name; if (c.resize) { it.w = c.w; it.h = c.h; }
+  // nudge so new items don't stack exactly
+  while (S.items.some(o => Math.abs(o.x - it.x) < 1 && Math.abs(o.y - it.y) < 1)) { it.x += 2; it.y += 2; }
+  S.items.push(it); renumber(); sel = it.id; save(); drawAll();
+}
+
+/* ───────── plan rendering ───────── */
+const svg = $('#plan'); const NS = 'http://www.w3.org/2000/svg';
+function drawPlan() {
+  const W = S.room.w, L = S.room.l, pad = 2;
+  svg.setAttribute('viewBox', `${-pad} ${-pad} ${W + pad * 2} ${L + pad * 2}`);
+  sizePlan();
+  let h = `<rect x="0" y="0" width="${W}" height="${L}" fill="#fff" stroke="#23231F" stroke-width=".15"/>`;
+  for (let x = 5; x < W; x += 5) h += `<line x1="${x}" y1="0" x2="${x}" y2="${L}" stroke="#E2E4DE" stroke-width="${x % 10 ? .05 : .09}"/>`;
+  for (let y = 5; y < L; y += 5) h += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#E2E4DE" stroke-width="${y % 10 ? .05 : .09}"/>`;
+  h += `<text x="${W / 2}" y="${-0.6}" font-size="1" text-anchor="middle" fill="#6f6f68">${W} ft</text><text x="${-0.6}" y="${L / 2}" font-size="1" text-anchor="middle" fill="#6f6f68" transform="rotate(-90 ${-0.6} ${L / 2})">${L} ft</text>`;
+  S.items.forEach(it => h += itemSVG(it));
+  svg.innerHTML = h;
+}
+function sizePlan() { const W = S.room.w + 4, L = S.room.l + 4; const cw = svg.parentElement.clientWidth - 20; svg.style.height = Math.round(Math.max(240, Math.min(cw * L / W, window.innerHeight * 0.78))) + 'px'; }
+window.addEventListener('resize', sizePlan);
+function itemSVG(it) {
+  const k = kind(it), d = dims(it), u = isGuestTable(it) ? used(it.id) : 0, c = cap(it), over = isGuestTable(it) && u > c;
+  const cls = 'item' + (sel === it.id ? ' sel' : '') + (over ? ' over' : '');
+  let body = '', seats = '';
+  const fillSeat = i => i < u ? '#5F7360' : '#fff';
+  if (k.shape === 'circle') {
+    const r = k.d / 2;
+    body = `<circle class="body" cx="0" cy="0" r="${r}" fill="${k.fill || '#fff'}" stroke="#23231F" stroke-width=".12"/>`;
+    if (k.guest) for (let i = 0; i < c; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / c; seats += `<circle cx="${(r + .85) * Math.cos(a)}" cy="${(r + .85) * Math.sin(a)}" r=".6" fill="${fillSeat(i)}" stroke="#5F7360" stroke-width=".1"/>`; }
+  } else {
+    body = `<rect class="body" x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx=".2" fill="${k.fill || '#fff'}" stroke="#23231F" stroke-width=".12"/>`;
+    if (k.guest) {
+      const horiz = d.w >= d.h, len = horiz ? d.w : d.h, sides = k.sides || 2;
+      const a = sides === 2 ? Math.ceil(c / 2) : c, b = sides === 2 ? c - a : 0;
+      const place = (n, side, off) => { for (let i = 0; i < n; i++) { const t = -len / 2 + (i + .5) * len / n; const dd = (horiz ? d.h : d.w) / 2 + .85; const px = horiz ? t : side * dd, py = horiz ? side * dd : t; seats += `<circle cx="${px}" cy="${py}" r=".6" fill="${fillSeat(off + i)}" stroke="#5F7360" stroke-width=".1"/>`; } };
+      place(a, sides === 1 ? -1 : -1, 0); if (b) place(b, 1, a);
+    }
+  }
+  const title = isGuestTable(it) ? (it.num && !it.name ? String(it.num) : tName(it)) : tName(it);
+  const fs = k.shape === 'circle' ? (isGuestTable(it) && it.num && !it.name ? 1.8 : .9) : Math.min(1.1, Math.max(.7, Math.min(d.w, d.h) * .35));
+  const txtFill = it.kind === 'door' ? '#fff' : '#23231F';
+  const sub = isGuestTable(it) ? `<text y="${fs * .5 + .9}" font-size=".75" text-anchor="middle" fill="${over ? '#A65A35' : '#6f6f68'}">${u}/${c}</text>` : '';
+  return `<g class="${cls}" data-id="${it.id}" transform="translate(${it.x} ${it.y})">${seats}${body}<text y="${isGuestTable(it) ? 0 : fs * .35}" font-size="${fs}" text-anchor="middle" fill="${txtFill}" font-weight="500">${esc(title)}</text>${sub}</g>`;
+}
+
+/* ───────── dragging tables ───────── */
+const pt = (cx, cy) => { const p = svg.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+let drag = null;
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.item'); if (!g) { if (!selGuest) { sel = null; drawAll(); } return; }
+  const it = S.items.find(i => i.id === g.dataset.id);
+  if (selGuest) { assign(selGuest, it); return; }
+  sel = it.id; const p = pt(e.clientX, e.clientY);
+  drag = { it, dx: p.x - it.x, dy: p.y - it.y, moved: false };
+  svg.setPointerCapture(e.pointerId); drawPlan(); drawSel();
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return; const p = pt(e.clientX, e.clientY); const d = dims(drag.it);
+  const nx = Math.round((p.x - drag.dx) * 2) / 2, ny = Math.round((p.y - drag.dy) * 2) / 2;
+  drag.it.x = Math.min(S.room.w - d.w / 2, Math.max(d.w / 2, nx)); drag.it.y = Math.min(S.room.l - d.h / 2, Math.max(d.h / 2, ny)); drag.moved = true;
+  const g = svg.querySelector(`[data-id="${drag.it.id}"]`); if (g) g.setAttribute('transform', `translate(${drag.it.x} ${drag.it.y})`);
+});
+const endDrag = () => { if (drag) { if (drag.moved) save(); drag = null; } };
+svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+
+/* ───────── selected item panel ───────── */
+function drawSel() {
+  const it = S.items.find(i => i.id === sel); const P = $('#selPanel');
+  if (!it) { P.innerHTML = `<h3>Select a table <small>tap or click one</small></h3><p class="lbl" style="margin:0">Drag tables to move them. Drag a guest from the list onto a table to seat them, or tap a guest and then tap a table.</p>`; return; }
+  const k = kind(it), gs = S.guests.filter(g => g.table === it.id);
+  P.innerHTML = `<h3>${esc(tName(it))} <small>${k.label}</small></h3>
+   <div class="row2">
+    <label class="f"><span>Name (optional)</span><input id="sName" value="${esc(it.name || '')}" placeholder="${it.num ? 'Table ' + it.num : ''}"></label>
+    ${k.guest ? `<label class="f"><span>Seats (max ${k.max})</span><input id="sSeats" inputmode="numeric" value="${cap(it)}"></label>` : '<span></span>'}
+    ${k.resize ? `<label class="f"><span>Length (ft)</span><input id="sW" inputmode="decimal" value="${it.w || k.w}"></label><label class="f"><span>Width (ft)</span><input id="sH" inputmode="decimal" value="${it.h || k.h}"></label>` : ''}
+   </div>
+   <div class="bar" style="margin-top:10px">${k.shape === 'rect' ? '<button class="btn ghost sm" id="sRot" type="button">Rotate 90°</button>' : ''}<button class="btn ghost sm" id="sDup" type="button">Duplicate</button><button class="btn warn sm" id="sDel" type="button">Remove</button></div>
+   ${k.guest ? `<div style="margin-top:12px"><b>${used(it.id)}</b> of ${cap(it)} seats filled${used(it.id) > cap(it) ? ' · <span style="color:var(--warn)">over capacity</span>' : ''}
+     <ul class="seated-list">${gs.map(g => `<li><span>${esc(g.name)}${(+g.size || 1) > 1 ? ` <span class="badge">${g.size}</span>` : ''}${g.meal ? ` <span class="lbl">· ${esc(g.meal)}</span>` : ''}</span><button class="btn ghost sm" data-unseat="${g.id}" type="button" aria-label="Unseat">✕</button></li>`).join('') || '<li class="lbl">No one seated yet.</li>'}</ul></div>` : ''}`;
+  const on = (id, ev, fn) => { const el = P.querySelector(id); if (el) el.addEventListener(ev, fn); };
+  on('#sName', 'input', e => { it.name = e.target.value.trim(); it.custom = !!it.name; save(); drawPlan(); drawGuests(); P.querySelector('h3').firstChild.textContent = tName(it) + ' '; });
+  on('#sSeats', 'input', e => { const n = Math.max(1, Math.min(k.max, parseInt(e.target.value) || 1)); it.seats = n; save(); drawPlan(); drawCounts(); });
+  on('#sW', 'input', e => { it.w = Math.max(1, EA.num(e.target.value)); save(); drawPlan(); });
+  on('#sH', 'input', e => { it.h = Math.max(1, EA.num(e.target.value)); save(); drawPlan(); });
+  on('#sRot', 'click', () => { it.rot = it.rot ? 0 : 1; save(); drawPlan(); });
+  on('#sDup', 'click', () => { const c = JSON.parse(JSON.stringify(it)); c.id = uid('i'); c.x = Math.min(S.room.w - 3, it.x + 3); c.y = Math.min(S.room.l - 3, it.y + 3); delete c.custom; if (isGuestTable(c)) delete c.name; S.items.push(c); renumber(); sel = c.id; save(); drawAll(); });
+  on('#sDel', 'click', e => { const b = e.target; if (!b.dataset.sure && used(it.id)) { b.dataset.sure = 1; b.textContent = 'Tap again: guests become unseated'; return; } S.guests.forEach(g => { if (g.table === it.id) g.table = null; }); S.items = S.items.filter(i => i !== it); sel = null; renumber(); save(); drawAll(); });
+  P.querySelectorAll('[data-unseat]').forEach(b => b.onclick = () => { const g = S.guests.find(x => x.id === b.dataset.unseat); if (g) g.table = null; save(); drawAll(); });
+}
+
+/* ───────── guests ───────── */
+const tableOpts = cur => '<option value="">Not seated</option>' + S.items.filter(isGuestTable).map(it => `<option value="${it.id}"${cur === it.id ? ' selected' : ''}>${esc(tName(it))} (${used(it.id)}/${cap(it)})</option>`).join('');
+function drawCounts() {
+  const total = S.guests.reduce((s, g) => s + (+g.size || 1), 0), seated = S.guests.filter(g => g.table && S.items.some(i => i.id === g.table)).reduce((s, g) => s + (+g.size || 1), 0);
+  const seats = S.items.filter(isGuestTable).reduce((s, it) => s + cap(it), 0);
+  $('#counts').innerHTML = `<div><b>${total}</b><span>guests</span></div><div><b>${seated}</b><span>seated</span></div><div><b>${total - seated}</b><span>to seat</span></div><div><b>${seats}</b><span>seats</span></div>`;
+  $('#gsum').textContent = `${S.guests.length} parties · ${S.items.filter(isGuestTable).length} tables`;
+}
+function drawGuests() {
+  const q = $('#gq').value.trim().toLowerCase(), f = $('#gf').value;
+  const list = S.guests.filter(g => (!q || (g.name + ' ' + (g.last || '')).toLowerCase().includes(q)) && (f === 'all' || (f === 'un' ? !g.table : !!g.table)))
+    .sort((a, b) => (a.last || lastName(a.name)).localeCompare(b.last || lastName(b.name)) || a.name.localeCompare(b.name));
+  $('#glist').innerHTML = list.map(g => `<div class="g${selGuest === g.id ? ' sel' : ''}" data-g="${g.id}"><div class="nm">${esc(g.name)}${(+g.size || 1) > 1 ? ` <span class="badge">${g.size}</span>` : ''}<small>${[g.meal, g.side, g.notes].filter(Boolean).map(esc).join(' · ')}</small></div>
+     <select data-gt="${g.id}" aria-label="Table for ${esc(g.name)}">${tableOpts(g.table)}</select><button class="btn ghost sm" data-ge="${g.id}" type="button" aria-label="Edit">✎</button></div>`).join('') ||
+    `<p class="lbl" style="padding:10px 2px">${S.guests.length ? 'No guests match.' : 'No guests yet. Use <b>Import guests</b> to bring in the guest list spreadsheet (or paste it), or add guests one by one.'}</p>`;
+  drawCounts();
+}
+function assign(gid, it) {
+  const g = S.guests.find(x => x.id === gid); if (!g) return;
+  g.table = it ? it.id : null; selGuest = null; save(); drawAll();
+  if (it && used(it.id) > cap(it)) EA.toast && EA.toast('Over capacity');
+}
+const gl = $('#glist');
+gl.addEventListener('change', e => { const s = e.target.closest('[data-gt]'); if (!s) return; const it = S.items.find(i => i.id === s.value); assign(s.dataset.gt, it || null); });
+gl.addEventListener('click', e => {
+  const ed = e.target.closest('[data-ge]'); if (ed) { editGuest(ed.dataset.ge); return; }
+  if (e.target.closest('select,button')) return;
+  const row = e.target.closest('[data-g]'); if (!row || gDrag?.moved) return;
+  selGuest = selGuest === row.dataset.g ? null : row.dataset.g; drawGuests();
+});
+// drag a guest onto a table
+let gDrag = null;
+gl.addEventListener('pointerdown', e => {
+  const row = e.target.closest('[data-g]'); if (!row || e.target.closest('select,button')) return;
+  if (e.pointerType === 'touch') return;   // on phones: tap a guest, then tap a table (keeps the list scrollable)
+  e.preventDefault();
+  gDrag = { id: row.dataset.g, x: e.clientX, y: e.clientY, moved: false, el: null };
+});
+window.addEventListener('pointermove', e => {
+  if (!gDrag) return;
+  if (!gDrag.moved && Math.hypot(e.clientX - gDrag.x, e.clientY - gDrag.y) < 8) return;
+  if (!gDrag.moved) { gDrag.moved = true; const g = S.guests.find(x => x.id === gDrag.id); gDrag.el = document.createElement('div'); gDrag.el.className = 'dragghost'; gDrag.el.textContent = g.name + ((+g.size || 1) > 1 ? ' (' + g.size + ')' : ''); document.body.appendChild(gDrag.el); }
+  e.preventDefault();
+  gDrag.el.style.left = e.clientX + 'px'; gDrag.el.style.top = e.clientY + 'px';
+  svg.querySelectorAll('.item.drop').forEach(n => n.classList.remove('drop'));
+  const t = document.elementFromPoint(e.clientX, e.clientY); const it = t && t.closest && t.closest('#plan .item');
+  if (it && isGuestTable(S.items.find(i => i.id === it.dataset.id))) it.classList.add('drop');
+}, { passive: false });
+window.addEventListener('pointerup', e => {
+  if (!gDrag) return; const d = gDrag; setTimeout(() => { gDrag = null; }, 0);
+  if (!d.moved) return; d.el && d.el.remove();
+  const t = document.elementFromPoint(e.clientX, e.clientY); const g = t && t.closest && t.closest('#plan .item');
+  const it = g && S.items.find(i => i.id === g.dataset.id);
+  if (it && isGuestTable(it)) assign(d.id, it); else drawPlan();
+});
+$('#gq').oninput = drawGuests; $('#gf').onchange = drawGuests;
+
+/* ───────── dialogs ───────── */
+function dialog(html, wire) {
+  const bg = document.createElement('div'); bg.className = 'dlg-bg'; bg.innerHTML = `<div class="dlg" role="dialog" aria-modal="true">${html}</div>`;
+  bg.addEventListener('pointerdown', e => { if (e.target === bg) bg.remove(); }); document.body.appendChild(bg);
+  const close = () => bg.remove(); wire(bg.querySelector('.dlg'), close); return close;
+}
+function editGuest(id) {
+  const g = id ? S.guests.find(x => x.id === id) : { id: uid('g'), name: '', size: 1, isNew: true };
+  dialog(`<h2>${g.isNew ? 'Add a guest' : 'Edit guest'}</h2>
+   <label class="f"><span>Name(s) as they'll appear</span><input id="eN" value="${esc(g.name)}" placeholder="e.g. Mr. &amp; Mrs. John Smith"></label>
+   <div class="row2" style="margin-top:10px"><label class="f"><span>Last name (for sorting)</span><input id="eL" value="${esc(g.last || '')}" placeholder="${esc(lastName(g.name))}"></label>
+   <label class="f"><span>Party size</span><input id="eS" inputmode="numeric" value="${+g.size || 1}"></label>
+   <label class="f"><span>Meal(s)</span><input id="eM" value="${esc(g.meal || '')}"></label><label class="f"><span>Side</span><input id="eSd" value="${esc(g.side || '')}"></label></div>
+   <label class="f" style="margin-top:10px"><span>Notes (dietary, high chair, near exit…)</span><input id="eO" value="${esc(g.notes || '')}"></label>
+   <div class="bar" style="margin-top:16px;justify-content:space-between">${g.isNew ? '<span></span>' : '<button class="btn warn sm" id="eD" type="button">Remove guest</button>'}<span class="bar"><button class="btn ghost" id="eC" type="button">Cancel</button><button class="btn" id="eOk" type="button">Save</button></span></div>`,
+    (d, close) => {
+      d.querySelector('#eC').onclick = close;
+      const del = d.querySelector('#eD'); if (del) del.onclick = () => { S.guests = S.guests.filter(x => x !== g); save(); close(); drawAll(); };
+      d.querySelector('#eOk').onclick = () => {
+        g.name = d.querySelector('#eN').value.trim() || 'Guest'; g.last = d.querySelector('#eL').value.trim(); g.size = Math.max(1, parseInt(d.querySelector('#eS').value) || 1);
+        g.meal = d.querySelector('#eM').value.trim(); g.side = d.querySelector('#eSd').value.trim(); g.notes = d.querySelector('#eO').value.trim();
+        if (g.isNew) { delete g.isNew; g.table = null; S.guests.push(g); } save(); close(); drawAll();
+      };
+      setTimeout(() => d.querySelector('#eN').focus(), 50);
+    });
+}
+$('#bAddG').onclick = () => editGuest(null);
+
+/* ───────── import guests (CSV / XLSX / paste) ───────── */
+function parseDelimited(text) {
+  const delim = (text.split('\n')[0].match(/\t/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? '\t' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true; else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim()));
+}
+function loadXLSX() { return new Promise((res, rej) => { if (window.XLSX) return res(window.XLSX); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = () => res(window.XLSX); s.onerror = () => rej(new Error('Could not load the Excel reader. Save the sheet as CSV and import that instead.')); document.head.appendChild(s); }); }
+async function readFile(file) {
+  if (/\.(xlsx|xls)$/i.test(file.name)) {
+    const X = await loadXLSX(); const wb = X.read(await file.arrayBuffer(), { type: 'array' });
+    const name = wb.SheetNames.find(n => /guest/i.test(n)) || wb.SheetNames[0];
+    return X.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: '' }).filter(r => r.some(c => String(c).trim()));
+  }
+  return parseDelimited(await file.text());
+}
+const FIELDS = [['name', 'Guest name(s)', /guest|name|household|party name/i], ['first', 'First name', /^first/i], ['last', 'Last name', /^last|surname/i], ['attending', 'Number attending', /attending|attend|coming|count|party size|#/i], ['invited', 'Number invited', /invited/i], ['rsvp', 'RSVP', /rsvp|response|status/i], ['meal', 'Meal(s)', /meal|entr[eé]e/i], ['side', 'Side', /side/i], ['notes', 'Notes / dietary', /diet|allerg|note/i]];
+function importDialog() {
+  dialog(`<h2>Import guests</h2>
+   <p>Bring in the guest list spreadsheet. Download it as <b>Excel (.xlsx)</b> or <b>CSV</b>, then choose the file. You can also copy the cells in any spreadsheet and paste them below.</p>
+   <input type="file" id="iF" accept=".csv,.txt,.tsv,.xlsx,.xls">
+   <label class="f" style="margin-top:10px"><span>…or paste rows here (include the header row)</span><textarea id="iP" rows="4" placeholder="Guest name(s)&#9;Side&#9;Invited&#9;RSVP&#9;Attending&#9;Meals"></textarea></label>
+   <div class="bar" style="margin-top:10px"><button class="btn" id="iRead" type="button">Read the list</button><button class="btn ghost" id="iC" type="button">Cancel</button></div>
+   <div id="iMap"></div>`, (d, close) => {
+    d.querySelector('#iC').onclick = close;
+    const go = rows => {
+      // find header row: first row with 2+ non-empty cells matching a known field
+      let hi = rows.findIndex(r => r.filter(c => String(c).trim() && FIELDS.some(f => f[2].test(String(c)))).length >= 2);
+      if (hi < 0) hi = 0;
+      const head = rows[hi].map(String), body = rows.slice(hi + 1);
+      const guess = {}; FIELDS.forEach(([k, , re]) => { const i = head.findIndex((h, j) => re.test(h) && !Object.values(guess).includes(j)); if (i > -1) guess[k] = i; });
+      if (guess.name == null && guess.last == null) guess.name = 0;
+      const opt = sel => '<option value="">—</option>' + head.map((h, i) => `<option value="${i}"${sel === i ? ' selected' : ''}>${esc(h || 'Column ' + (i + 1))}</option>`).join('');
+      d.querySelector('#iMap').innerHTML = `<h3 style="font-size:20px;margin:16px 0 6px">Match the columns <small class="lbl">${body.length} rows found</small></h3>
+        <div class="row2">${FIELDS.map(([k, l]) => `<label class="f"><span>${l}</span><select data-m="${k}">${opt(guess[k])}</select></label>`).join('')}</div>
+        <label class="f" style="margin-top:10px"><span><input type="checkbox" id="iSkip" checked> Skip guests marked Declined</span></label>
+        <label class="f"><span><input type="checkbox" id="iKeep" checked> Keep table assignments for guests already in the organizer (matched by name)</span></label>
+        <div class="bar" style="margin-top:14px"><button class="btn" id="iGo" type="button">Import</button></div>`;
+      d.querySelector('#iGo').onclick = () => {
+        const m = {}; d.querySelectorAll('[data-m]').forEach(s => { if (s.value !== '') m[s.dataset.m] = +s.value; });
+        const get = (r, k) => m[k] != null ? String(r[m[k]] ?? '').trim() : '';
+        const old = {}; S.guests.forEach(g => old[g.name.toLowerCase()] = g.table);
+        const out = [];
+        body.forEach(r => {
+          let name = get(r, 'name'); const first = get(r, 'first'), last = get(r, 'last');
+          if (!name) name = [first, last].filter(Boolean).join(' ');
+          if (!name || /^total/i.test(name)) return;
+          const rsvp = get(r, 'rsvp');
+          if (d.querySelector('#iSkip').checked && /declin|^no$|regret/i.test(rsvp)) return;
+          const size = parseInt(get(r, 'attending')) || parseInt(get(r, 'invited')) || 1;
+          out.push({ id: uid('g'), name, last: last || '', size, rsvp, meal: get(r, 'meal'), side: get(r, 'side'), notes: get(r, 'notes'),
+            table: d.querySelector('#iKeep').checked && old[name.toLowerCase()] && S.items.some(i => i.id === old[name.toLowerCase()]) ? old[name.toLowerCase()] : null });
+        });
+        if (!out.length) { d.querySelector('#iMap').insertAdjacentHTML('beforeend', '<div class="warnbox">No guests found with that column match.</div>'); return; }
+        S.guests = out; save(); close(); drawAll();
+      };
+    };
+    d.querySelector('#iRead').onclick = async () => {
+      try {
+        const f = d.querySelector('#iF').files[0], p = d.querySelector('#iP').value;
+        const rows = f ? await readFile(f) : p.trim() ? parseDelimited(p) : null;
+        if (!rows || !rows.length) { d.querySelector('#iMap').innerHTML = '<div class="warnbox">Choose a file or paste some rows first.</div>'; return; }
+        go(rows);
+      } catch (err) { d.querySelector('#iMap').innerHTML = `<div class="warnbox">${esc(err.message || err)}</div>`; }
+    };
+  });
+}
+$('#bImport').onclick = importDialog;
+
+/* ───────── quick-add tables & auto-seat ───────── */
+$('#bAuto').onclick = () => dialog(`<h2>Quick-add tables</h2><p>Places a grid of tables in the open area. You can drag them anywhere afterward.</p>
+  <div class="row2"><label class="f"><span>How many</span><input id="qN" inputmode="numeric" value="${Math.max(1, Math.ceil((S.guests.reduce((s, g) => s + (+g.size || 1), 0) || 80) / 8))}"></label>
+  <label class="f"><span>Table</span><select id="qK"><option value="round60">Round 60" (8)</option><option value="round72">Round 72" (10)</option><option value="banquet8">Banquet 8' (8)</option></select></label></div>
+  <div class="bar" style="margin-top:14px"><button class="btn" id="qGo" type="button">Add tables</button><button class="btn ghost" id="qC" type="button">Cancel</button></div>`, (d, close) => {
+  d.querySelector('#qC').onclick = close;
+  d.querySelector('#qGo').onclick = () => {
+    const n = Math.max(1, Math.min(80, parseInt(d.querySelector('#qN').value) || 1)), k = d.querySelector('#qK').value;
+    const step = k === 'round72' ? 11 : k === 'banquet8' ? 10 : 10, stepY = k.startsWith('banquet') ? 7 : step;
+    const blocked = S.items.map(it => ({ it, d: dims(it) }));
+    let placed = 0;
+    for (let y = stepY / 2 + 1; y < S.room.l && placed < n; y += stepY) for (let x = step / 2 + .5; x < S.room.w && placed < n; x += step) {
+      const hit = blocked.some(({ it, d }) => Math.abs(it.x - x) < d.w / 2 + step / 2 - .5 && Math.abs(it.y - y) < d.h / 2 + stepY / 2 - .5);
+      if (hit || x + 3 > S.room.w || y + 3 > S.room.l) continue;
+      const c = K[k]; S.items.push({ id: uid('i'), kind: k, x, y, seats: c.seats, rot: 0 }); placed++;
+    }
+    renumber(); save(); close(); drawAll();
+    if (placed < n) dialog(`<h2>Room is full</h2><p>Only ${placed} of ${n} tables fit with comfortable spacing. Make the room larger or use bigger tables.</p><button class="btn" id="ok" type="button">OK</button>`, (d2, c2) => d2.querySelector('#ok').onclick = c2);
+  };
+});
+$('#bFill').onclick = () => dialog(`<h2>Seat unseated guests</h2><p>Fills open seats table by table, keeping each party together. It's a quick first draft that you then adjust by hand.</p>
+  <label class="f"><span>Order</span><select id="fO"><option value="side">Group by side, then last name</option><option value="last">By last name</option><option value="list">In list order</option></select></label>
+  <div class="bar" style="margin-top:14px"><button class="btn" id="fGo" type="button">Seat them</button><button class="btn ghost" id="fC" type="button">Cancel</button></div>`, (d, close) => {
+  d.querySelector('#fC').onclick = close;
+  d.querySelector('#fGo').onclick = () => {
+    const o = d.querySelector('#fO').value; let un = S.guests.filter(g => !g.table);
+    const ln = g => g.last || lastName(g.name);
+    if (o === 'last') un.sort((a, b) => ln(a).localeCompare(ln(b))); if (o === 'side') un.sort((a, b) => (a.side || '').localeCompare(b.side || '') || ln(a).localeCompare(ln(b)));
+    const tables = S.items.filter(it => isGuestTable(it) && it.kind !== 'sweet');
+    un.forEach(g => { const t = tables.find(it => cap(it) - used(it.id) >= (+g.size || 1)); if (t) g.table = t.id; });
+    save(); close(); drawAll();
+  };
+});
+
+/* ───────── room size ───────── */
+const rw = $('#rw'), rl = $('#rl');
+rw.value = S.room.w; rl.value = S.room.l;
+const setRoom = () => { S.room.w = Math.max(10, Math.min(300, parseInt(rw.value) || S.room.w)); S.room.l = Math.max(10, Math.min(400, parseInt(rl.value) || S.room.l)); save(); drawPlan(); };
+rw.onchange = setRoom; rl.onchange = setRoom;
+const tent = EA.load('space-result', null);
+if (tent) { const b = $('#bTent'); b.hidden = false; b.textContent = `Use tent planner size (${tent.w}×${tent.l})`; b.onclick = () => { rw.value = Math.min(tent.w, tent.l); rl.value = Math.max(tent.w, tent.l); setRoom(); }; }
+
+/* ───────── save / open layout file, CSV export ───────── */
+$('#bSave').onclick = () => EA.download(`seating-layout-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ea-seating', v: 1, saved: new Date().toISOString(), room: S.room, items: S.items, guests: S.guests }, null, 1), 'application/json');
+$('#bOpen').onclick = () => $('#fOpen').click();
+$('#fOpen').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (d.app !== 'ea-seating' || !Array.isArray(d.items)) throw new Error('This isn\'t a seating layout file.');
+    dialog(`<h2>Open this layout?</h2><p>${d.items.length} items and ${(d.guests || []).length} guests${d.saved ? `, saved ${new Date(d.saved).toLocaleString()}` : ''}. This replaces the layout on screen. Save a file first if you want to keep the current one.</p><div class="bar"><button class="btn" id="oOk" type="button">Open it</button><button class="btn ghost" id="oC" type="button">Cancel</button></div>`, (dd, close) => {
+      dd.querySelector('#oC').onclick = close;
+      dd.querySelector('#oOk').onclick = () => { S = { v: 1, room: d.room || { w: 40, l: 60 }, items: d.items, guests: d.guests || [] }; rw.value = S.room.w; rl.value = S.room.l; sel = null; save(); close(); drawAll(); };
+    });
+  } catch (err) { dialog(`<h2>Couldn't open that file</h2><p>${esc(err.message)}</p><button class="btn" id="ok" type="button">OK</button>`, (d2, c2) => d2.querySelector('#ok').onclick = c2); }
+  e.target.value = '';
+};
+$('#bCsv').onclick = () => {
+  const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
+  const rows = [['Guest name(s)', 'Last name', 'Party size', 'Table', 'Meals', 'Side', 'Notes']].concat(sorted().map(g => [g.name, g.last || lastName(g.name), g.size || 1, g.table ? tName(S.items.find(i => i.id === g.table) || {}) : '', g.meal || '', g.side || '', g.notes || '']));
+  EA.download('seating-assignments.csv', rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
+};
+const sorted = () => S.guests.slice().sort((a, b) => (a.last || lastName(a.name)).localeCompare(b.last || lastName(b.name)) || a.name.localeCompare(b.name));
+
+/* ───────── printing ───────── */
+$('#bPrint').onclick = () => dialog(`<h2>Print</h2><p>Choose what to print. Each part starts on a new page.</p>
+  ${[['pPlan', 'Floor plan', true], ['pAZ', 'Full guest list, A–Z by last name (with table numbers, for the escort-card table)', true], ['pByT', 'List by table number (for the caterer and coordinator)', true], ['pSolo', 'Each table on its own page (with blank lines to handwrite changes)', false]].map(([id, l, c]) => `<label class="f" style="margin:8px 0"><span><input type="checkbox" id="${id}" ${c ? 'checked' : ''}> ${l}</span></label>`).join('')}
+  <div class="bar" style="margin-top:14px"><button class="btn" id="pGo" type="button">Print</button><button class="btn ghost" id="pC" type="button">Cancel</button></div>`, (d, close) => {
+  d.querySelector('#pC').onclick = close;
+  d.querySelector('#pGo').onclick = () => { const o = {}; ['pPlan', 'pAZ', 'pByT', 'pSolo'].forEach(k => o[k] = d.querySelector('#' + k).checked); close(); doPrint(o); };
+});
+function doPrint(o) {
+  const tables = S.items.filter(isGuestTable).sort((a, b) => (a.num || 999) - (b.num || 999) || tName(a).localeCompare(tName(b)));
+  const tbl = id => { const it = S.items.find(i => i.id === id); return it ? tName(it) : '—'; };
+  const head = k => `<div class="k">Evan &amp; Auburn · June 3, 2028 · ${k}</div>`;
+  let h = '';
+  if (o.pPlan) { drawPlan(); const sv = svg.outerHTML.replace('id="plan"', 'style="width:100%;max-height:9in"'); h += `<div class="pg">${head('Floor plan')}<h1>Floor plan</h1><p style="font-size:10pt">${S.room.w} × ${S.room.l} ft · ${tables.length} tables · ${tables.reduce((s, t) => s + cap(t), 0)} seats · grid lines every 5 ft</p>${sv}</div>`; }
+  if (o.pAZ) {
+    let last = '', rows = '';
+    sorted().forEach(g => { const L = (g.last || lastName(g.name) || '#')[0].toUpperCase(); if (L !== last) { last = L; rows += `<tr><td colspan="3" class="letter">${esc(L)}</td></tr>`; } rows += `<tr><td>${esc(g.name)}</td><td>${(+g.size || 1)}</td><td><b>${esc(g.table ? tbl(g.table) : 'Not seated')}</b></td></tr>`; });
+    h += `<div class="pg">${head('Guest list A–Z')}<h1>Guests, A–Z</h1><table><thead><tr><th>Guest(s)</th><th>Party</th><th>Table</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  if (o.pByT) {
+    h += `<div class="pg">${head('By table')}<h1>Seating by table</h1><div class="cols">` + tables.map(t => { const gs = S.guests.filter(g => g.table === t.id); const meals = {}; gs.forEach(g => String(g.meal || '').split(/[,\/\s]+/).filter(Boolean).forEach(m => meals[m] = (meals[m] || 0) + 1));
+      return `<div class="tb"><h3>${esc(tName(t))}<small>${used(t.id)} / ${cap(t)} seats${Object.keys(meals).length ? ' · ' + Object.entries(meals).map(([k, v]) => esc(k) + ' ' + v).join(', ') : ''}</small></h3>${gs.map(g => `<div>${esc(g.name)}${(+g.size || 1) > 1 ? ' (' + g.size + ')' : ''}${g.notes ? ` <span style="color:#666">· ${esc(g.notes)}</span>` : ''}</div>`).join('') || '<div style="color:#999">—</div>'}</div>`; }).join('') + `</div>` +
+      (S.guests.some(g => !g.table) ? `<h3 style="font-family:var(--serif);margin-top:12pt">Not seated yet</h3><div>${S.guests.filter(g => !g.table).map(g => esc(g.name)).join(' · ')}</div>` : '') + `</div>`;
+  }
+  if (o.pSolo) tables.forEach(t => { const gs = S.guests.filter(g => g.table === t.id); const lines = []; gs.forEach(g => lines.push(`${esc(g.name)}${(+g.size || 1) > 1 ? ' (' + g.size + ')' : ''}${g.meal ? ' · ' + esc(g.meal) : ''}`)); const blanks = Math.max(0, cap(t) - used(t.id)); for (let i = 0; i < blanks; i++) lines.push('');
+    h += `<div class="pg solo">${head('Table card')}<h1>${esc(tName(t))}</h1><p style="text-align:center;font-size:11pt">${used(t.id)} of ${cap(t)} seats filled</p><div class="lines">${lines.map(l => `<div>${l}</div>`).join('')}</div></div>`; });
+  if (!h) return;
+  $('#print').innerHTML = h; document.body.classList.add('printing');
+  setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing'), 300); }, 150);
+}
+
+/* ───────── boot ───────── */
+function drawAll() { drawPlan(); drawSel(); drawGuests(); }
+document.getElementById('r1').innerHTML = EA.ref(115, 'pp. 115–117'); document.getElementById('r2').innerHTML = EA.ref(118);
+EA.header({ print: false, reset: () => { S = DEF(); rw.value = S.room.w; rl.value = S.room.l; sel = null; selGuest = null; save(); drawAll(); } });
+renumber(); drawAll();
+}
+</script></body></html>

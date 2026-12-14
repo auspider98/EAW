@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Planner Binder · page viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tools/tools.css">
+<style>
+.pg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center}
+.sheet{width:100%;max-width:820px;box-shadow:0 2px 18px rgba(0,0,0,.12);border-radius:4px;background:#fff}
+.sheet img{display:block;width:100%;height:auto;border-radius:4px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;max-width:820px;flex-wrap:wrap}
+.lib .tab{margin:22px 0 8px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:6px}
+.lib .tab h2{font-size:24px}
+.thumbs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.th{text-decoration:none;color:inherit;display:block}
+.th img{width:100%;aspect-ratio:8.5/11;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:#fafafa}
+.th div{font-size:13px;line-height:1.3;margin-top:4px}
+.th small{color:var(--acc);font-size:12px}
+@media print{.nav,.top{display:none}.sheet{box-shadow:none;max-width:none}}
+</style></head>
+<body><div class="wrap" id="app"></div>
+<script src="../tools/tools.js"></script>
+<script>
+{
+const D = {"pages": [{"p": 1, "s": null, "t": "Cover"}, {"p": 2, "s": null, "t": "Spine Inserts"}, {"p": 3, "s": null, "t": "How to Use This Binder"}, {"p": 4, "s": null, "t": "Contents"}, {"p": 5, "s": 1, "t": "At a Glance"}, {"p": 6, "s": 1, "t": "Wedding at a Glance"}, {"p": 7, "s": 1, "t": "Our Vision"}, {"p": 8, "s": 1, "t": "Key Contacts"}, {"p": 9, "s": 1, "t": "Important Dates"}, {"p": 10, "s": 1, "t": "Decisions Log"}, {"p": 11, "s": 2, "t": "Master Timeline"}, {"p": 12, "s": 2, "t": "Planning Checklist"}, {"p": 13, "s": 2, "t": "Planning Checklist continued"}, {"p": 14, "s": 2, "t": "Planning Checklist continued"}, {"p": 15, "s": 2, "t": "Planning Checklist continued"}, {"p": 16, "s": 2, "t": "Planning Checklist continued"}, {"p": 17, "s": 2, "t": "December 2026"}, {"p": 18, "s": 2, "t": "January 2027"}, {"p": 19, "s": 2, "t": "February 2027"}, {"p": 20, "s": 2, "t": "March 2027"}, {"p": 21, "s": 2, "t": "April 2027"}, {"p": 22, "s": 2, "t": "May 2027"}, {"p": 23, "s": 2, "t": "June 2027"}, {"p": 24, "s": 2, "t": "July 2027"}, {"p": 25, "s": 2, "t": "August 2027"}, {"p": 26, "s": 2, "t": "September 2027"}, {"p": 27, "s": 2, "t": "October 2027"}, {"p": 28, "s": 2, "t": "November 2027"}, {"p": 29, "s": 2, "t": "December 2027"}, {"p": 30, "s": 2, "t": "January 2028"}, {"p": 31, "s": 2, "t": "February 2028"}, {"p": 32, "s": 2, "t": "March 2028"}, {"p": 33, "s": 2, "t": "April 2028"}, {"p": 34, "s": 2, "t": "May 2028"}, {"p": 35, "s": 2, "t": "June 2028"}, {"p": 36, "s": 2, "t": "July 2028"}, {"p": 37, "s": 3, "t": "Budget"}, {"p": 38, "s": 3, "t": "Budget Guide"}, {"p": 39, "s": 3, "t": "Budget Overview"}, {"p": 40, "s": 3, "t": "Category Worksheets"}, {"p": 41, "s": 3, "t": "Category Worksheets continued"}, {"p": 42, "s": 3, "t": "Category Worksheets continued"}, {"p": 43, "s": 3, "t": "Category Worksheets continued"}, {"p": 44, "s": 3, "t": "Category Worksheets continued"}, {"p": 45, "s": 3, "t": "Payment Schedule"}, {"p": 46, "s": 3, "t": "Payment Schedule"}, {"p": 47, "s": 3, "t": "Tips & Final Payments"}, {"p": 48, "s": 4, "t": "Guest List"}, {"p": 49, "s": 4, "t": "Headcount Planner"}, {"p": 50, "s": 4, "t": "Guest Tracker"}, {"p": 51, "s": 4, "t": "Guest Tracker"}, {"p": 52, "s": 4, "t": "Guest Tracker"}, {"p": 53, "s": 4, "t": "Guest Tracker"}, {"p": 54, "s": 4, "t": "Guest Tracker"}, {"p": 55, "s": 4, "t": "Address Book"}, {"p": 56, "s": 4, "t": "Address Book"}, {"p": 57, "s": 4, "t": "Address Book"}, {"p": 58, "s": 4, "t": "Address Book"}, {"p": 59, "s": 4, "t": "RSVP Tally"}, {"p": 60, "s": 4, "t": "Gift Log"}, {"p": 61, "s": 4, "t": "Gift Log"}, {"p": 62, "s": 5, "t": "Vendors"}, {"p": 63, "s": 5, "t": "Vendor Booking Tracker"}, {"p": 64, "s": 5, "t": "Before You Sign"}, {"p": 65, "s": 5, "t": "Venue Details & Rain Plan"}, {"p": 66, "s": 5, "t": "Site Layout"}, {"p": 67, "s": 5, "t": "Venue — questions"}, {"p": 68, "s": 5, "t": "Venue — booked"}, {"p": 69, "s": 5, "t": "Photographer — questions"}, {"p": 70, "s": 5, "t": "Photographer — booked"}, {"p": 71, "s": 5, "t": "Videographer — questions"}, {"p": 72, "s": 5, "t": "Videographer — booked"}, {"p": 73, "s": 5, "t": "Caterer & Bar — questions"}, {"p": 74, "s": 5, "t": "Caterer & Bar — booked"}, {"p": 75, "s": 5, "t": "DJ / Band — questions"}, {"p": 76, "s": 5, "t": "DJ / Band — booked"}, {"p": 77, "s": 5, "t": "Officiant — questions"}, {"p": 78, "s": 5, "t": "Officiant — booked"}, {"p": 79, "s": 5, "t": "Florist — questions"}, {"p": 80, "s": 5, "t": "Florist — booked"}, {"p": 81, "s": 5, "t": "Rentals & Tent — questions"}, {"p": 82, "s": 5, "t": "Rentals & Tent — booked"}, {"p": 83, "s": 5, "t": "Hair & Makeup — questions"}, {"p": 84, "s": 5, "t": "Hair & Makeup — booked"}, {"p": 85, "s": 5, "t": "Cake & Desserts — questions"}, {"p": 86, "s": 5, "t": "Cake & Desserts — booked"}, {"p": 87, "s": 5, "t": "Stationery — questions"}, {"p": 88, "s": 5, "t": "Stationery — booked"}, {"p": 89, "s": 5, "t": "Transportation — questions"}, {"p": 90, "s": 5, "t": "Transportation — booked"}, {"p": 91, "s": 6, "t": "Family"}, {"p": 92, "s": 6, "t": "Our Families"}, {"p": 93, "s": 6, "t": "Who's Helping With What"}, {"p": 94, "s": 6, "t": "Family Traditions & Special Moments"}, {"p": 95, "s": 6, "t": "Notes from Family"}, {"p": 96, "s": 7, "t": "Wedding Party & Attire"}, {"p": 97, "s": 7, "t": "Wedding Party Roster"}, {"p": 98, "s": 7, "t": "Auburn's Attire"}, {"p": 99, "s": 7, "t": "Evan's Attire"}, {"p": 100, "s": 7, "t": "Wedding Party Attire"}, {"p": 101, "s": 7, "t": "Fittings & Appointments"}, {"p": 102, "s": 8, "t": "Ceremony"}, {"p": 103, "s": 8, "t": "Ceremony Details"}, {"p": 104, "s": 8, "t": "Order of Ceremony"}, {"p": 105, "s": 8, "t": "Processional & Recessional"}, {"p": 106, "s": 8, "t": "Music & Readings"}, {"p": 107, "s": 8, "t": "Marriage License"}, {"p": 108, "s": 8, "t": "Evan's Vows"}, {"p": 109, "s": 8, "t": "Auburn's Vows"}, {"p": 110, "s": 9, "t": "Reception"}, {"p": 111, "s": 9, "t": "Reception Run of Show"}, {"p": 112, "s": 9, "t": "Menu & Bar"}, {"p": 113, "s": 9, "t": "Music Lists"}, {"p": 114, "s": 9, "t": "Toasts & Speeches"}, {"p": 115, "s": 9, "t": "Seating Chart"}, {"p": 116, "s": 9, "t": "Seating Chart"}, {"p": 117, "s": 9, "t": "Seating Chart"}, {"p": 118, "s": 9, "t": "Floor Plan"}, {"p": 119, "s": 10, "t": "Décor & Flowers"}, {"p": 120, "s": 10, "t": "Palette & Style"}, {"p": 121, "s": 10, "t": "Flower Order"}, {"p": 122, "s": 10, "t": "Décor Inventory"}, {"p": 123, "s": 10, "t": "Sketches & Ideas"}, {"p": 124, "s": 11, "t": "Stationery"}, {"p": 125, "s": 11, "t": "Stationery Tracker"}, {"p": 126, "s": 11, "t": "Wording Drafts"}, {"p": 127, "s": 11, "t": "Mailing & Postage"}, {"p": 128, "s": 11, "t": "Signs & Day-of Paper"}, {"p": 129, "s": 11, "t": "Website & Registry"}, {"p": 130, "s": 12, "t": "Travel & Stay"}, {"p": 131, "s": 12, "t": "Hotel Blocks"}, {"p": 132, "s": 12, "t": "Transportation Plan"}, {"p": 133, "s": 12, "t": "Out-of-Town Guests"}, {"p": 134, "s": 12, "t": "Welcome Bags"}, {"p": 135, "s": 13, "t": "Celebrations"}, {"p": 136, "s": 13, "t": "Engagement Party"}, {"p": 137, "s": 13, "t": "Wedding Shower"}, {"p": 138, "s": 13, "t": "Bachelor Party"}, {"p": 139, "s": 13, "t": "Bachelorette Party"}, {"p": 140, "s": 13, "t": "Rehearsal"}, {"p": 141, "s": 13, "t": "Rehearsal Dinner"}, {"p": 142, "s": 13, "t": "Welcome Gathering"}, {"p": 143, "s": 13, "t": "Farewell Brunch"}, {"p": 144, "s": 14, "t": "Wedding Day"}, {"p": 145, "s": 14, "t": "Day-of Timeline"}, {"p": 146, "s": 14, "t": "Vendor Arrivals"}, {"p": 147, "s": 14, "t": "Point People & Jobs"}, {"p": 148, "s": 14, "t": "Photo Shot List"}, {"p": 149, "s": 14, "t": "Family Photo Groupings"}, {"p": 150, "s": 14, "t": "Rain Plan Checklist"}, {"p": 151, "s": 14, "t": "Emergency Kit"}, {"p": 152, "s": 14, "t": "Pack for the Venue"}, {"p": 153, "s": 15, "t": "After & Notes"}, {"p": 154, "s": 15, "t": "After the Wedding"}, {"p": 155, "s": 15, "t": "Name Change Checklist"}, {"p": 156, "s": 15, "t": "Vendor Reviews"}, {"p": 157, "s": 15, "t": "Notes"}, {"p": 158, "s": 15, "t": "Notes"}, {"p": 159, "s": 15, "t": "Notes"}, {"p": 160, "s": 15, "t": "Dot Grid"}, {"p": 161, "s": 15, "t": "Dot Grid"}], "sections": [[1, "At a Glance", 5], [2, "Master Timeline", 11], [3, "Budget", 37], [4, "Guest List", 48], [5, "Vendors", 62], [6, "Family", 91], [7, "Wedding Party & Attire", 96], [8, "Ceremony", 102], [9, "Reception", 110], [10, "Décor & Flowers", 119], [11, "Stationery", 124], [12, "Travel & Stay", 130], [13, "Celebrations", 135], [14, "Wedding Day", 144], [15, "After & Notes", 153]]};
+const SEC = {}; D.sections.forEach(s => SEC[s[0]] = {name: s[1], start: s[2]});
+const pad = n => String(n).padStart(3, '0');
+const $ = s => document.querySelector(s);
+const esc = EA.esc;
+function view(p) {
+  const pg = D.pages[p - 1];
+  if (!pg) return library();
+  const sec = pg.s ? SEC[pg.s] : null;
+  document.title = `p. ${p} · ${pg.t} · Wedding Planner Binder`;
+  $('#app').innerHTML = `
+  <div class="top"><div><div class="kicker">${sec ? 'Tab ' + String(pg.s).padStart(2,'0') + ' · ' + esc(sec.name) : 'Front of the binder'}</div>
+    <h1>${esc(pg.t)} <span style="color:var(--acc);font-style:italic">p. ${p}</span></h1>
+    <p>This is a preview of the printed binder page. Fill in the paper copy; print a fresh one if you need it.</p></div>
+    <div class="bar" data-ea-bar>
+      <a class="btn" href="print/p${pad(p)}.pdf" target="_blank" rel="noopener">Print this page</a>
+      <a class="btn ghost" href="../wedding-planner-binder.pdf#page=${p}" target="_blank" rel="noopener">Open in full binder</a>
+      <a class="btn ghost" href="page.html">All pages</a></div></div>
+  <div class="pg">
+    <div class="nav">${p > 1 ? `<a class="btn ghost sm" href="?p=${p-1}">‹ p. ${p-1}</a>` : '<span></span>'}
+      <span class="lbl">Page ${p} of ${D.pages.length}</span>
+      ${p < D.pages.length ? `<a class="btn ghost sm" href="?p=${p+1}">p. ${p+1} ›</a>` : '<span></span>'}</div>
+    <div class="sheet"><img src="pages/p${pad(p)}.png" alt="Binder page ${p}: ${esc(pg.t)}" width="850" height="1100"></div>
+    <div class="nav">${p > 1 ? `<a class="btn ghost sm" href="?p=${p-1}">‹ Previous</a>` : '<span></span>'}${p < D.pages.length ? `<a class="btn ghost sm" href="?p=${p+1}">Next ›</a>` : ''}</div>
+  </div>`;
+}
+function library() {
+  document.title = 'Print a fresh page · Wedding Planner Binder';
+  const groups = {};
+  D.pages.forEach(pg => { const k = pg.s || 0; (groups[k] = groups[k] || []).push(pg); });
+  $('#app').innerHTML = `<div class="top"><div><div class="kicker">Wedding Planner Binder</div><h1>Every page, ready to print</h1>
+    <p>Tap a page to preview it, then print a fresh copy for the binder. Search by name, like “Guest Tracker”.</p></div>
+    <div class="bar" data-ea-bar><a class="btn ghost" href="../wedding-planner-binder.pdf" target="_blank" rel="noopener">Whole binder (PDF)</a></div></div>
+    <input id="q" placeholder="Search pages…" autocomplete="off" style="max-width:360px">
+    <div class="lib" id="lib"></div>`;
+  const draw = () => {
+    const q = $('#q').value.trim().toLowerCase();
+    $('#lib').innerHTML = Object.keys(groups).sort((a,b)=>a-b).map(k => {
+      const items = groups[k].filter(pg => !q || pg.t.toLowerCase().includes(q));
+      if (!items.length) return '';
+      const name = k == 0 ? 'Front of the binder' : 'Tab ' + String(k).padStart(2,'0') + ' · ' + SEC[k].name;
+      return `<div class="tab"><h2>${esc(name)}</h2><span class="lbl">${items.length} page${items.length>1?'s':''}</span></div>
+        <div class="thumbs">${items.map(pg => `<a class="th" href="?p=${pg.p}"><img loading="lazy" src="pages/p${pad(pg.p)}.png" alt=""><div>${esc(pg.t)}<br><small>p. ${pg.p}</small></div></a>`).join('')}</div>`;
+    }).join('') || '<p class="lbl">No pages match.</p>';
+  };
+  $('#q').oninput = draw; draw();
+}
+const p = parseInt(new URLSearchParams(location.search).get('p'), 10);
+p ? view(p) : library();
+}
+</script></body></html>

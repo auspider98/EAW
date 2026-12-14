@@ -2214,7 +2214,7 @@ function getAnchorOptions(pageSlug, currentAnchor) {
 const IL_TYPES = [
   ['none', 'None'], ['internal', 'Internal Page'], ['external', 'External URL'], ['file', 'File / Document'],
   ['download', 'Download a File'], ['phone', 'Phone (tap to call)'], ['sms', 'Text Message'], ['email', 'Email'],
-  ['map', 'Map / Directions'], ['search', 'Open Site Search']
+  ['map', 'Map / Directions'], ['search', 'Open Site Search'], ['viewer', 'Viewer Page']
 ];
 const IL_INFO = {
   external: { label: 'External URL', ph: 'https://', hint: 'Opens in a new tab.' },
@@ -2224,6 +2224,7 @@ const IL_INFO = {
   sms:      { label: 'Phone Number', ph: '(555) 555-0199', hint: 'Starts a text message on phones.' },
   email:    { label: 'Email Address', ph: 'office@example.com', hint: 'Starts a new email. Add ?subject=Hello after the address to fill in the subject.' },
   map:      { label: 'Address or Map Link', ph: '123 Main St, Springfield', hint: 'Opens the address in Google Maps (new tab). A map link is opened as it is.' },
+  viewer:   { label: 'Page Number', ph: 'e.g. 9', hint: 'Opens that page of your page viewer in a new tab. The viewer’s address is set in Menu & Header → Viewer page links.' },
   search:   { label: 'Search Words (optional)', ph: 'e.g. holiday schedule', hint: 'Opens the site search, with these words filled in.' }
 };
 const IL_DEFAULT_LABEL = { phone: 'Call Us', sms: 'Text Us', email: 'Email Us', map: 'Get Directions', download: 'Download', search: 'Search' };

@@ -15446,13 +15446,13 @@ function swqaHref(it) {
   if (!u) return '';
   if (t === 'external') return /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : 'https://' + u;
   if (t === 'internal') return '#' + encodeURIComponent(u);
-  if (['phone', 'sms', 'email', 'map', 'file', 'download'].includes(t)) return swLinkHref(t, u);
+  if (['phone', 'sms', 'email', 'map', 'file', 'download', 'viewer'].includes(t)) return swLinkHref(t, u);
   return '';
 }
 // New tab / download attributes for a quick-action, announcement or footer link
 function swqaTarget(it) {
   if (it.linkType === 'download') return ' download';
-  return ['external', 'file', 'map'].includes(it.linkType) ? ' target="_blank" rel="noopener"' : '';
+  return ['external', 'file', 'map', 'viewer'].includes(it.linkType) ? ' target="_blank" rel="noopener"' : '';
 }
 // Click on one of those links: internal pages and site search run here; the rest follow href
 function swqaGo(e, it) {
@@ -20076,6 +20076,15 @@ function escAttr(str) {
 // to openSmartLink). SW_LINK_LABEL = text for a button whose label is blank (same list as
 // IL_DEFAULT_LABEL in admin.html); swLinkText() picks label → that default → a fallback.
 const SW_LINK_LABEL = { phone: 'Call Us', sms: 'Text Us', email: 'Email Us', map: 'Get Directions', download: 'Download', search: 'Search' };
+// Viewer Page links (type 'viewer', value = a page number): the site's page viewer at that page, in a new tab.
+// config.js viewerPath = the viewer's address (default files/binder/page.html → page.html?p=9); a {n} in it is
+// replaced by the number instead (e.g. viewer.html#page={n}).
+function swViewerHref(n) {
+  const p = parseInt(String(n || '').replace(/[^\d]/g, ''), 10);
+  if (!(p > 0)) return '';
+  const base = String((typeof CFG !== 'undefined' && CFG && CFG.viewerPath) || 'files/binder/page.html').trim();
+  return /\{n\}/.test(base) ? base.replace(/\{n\}/g, p) : base + (base.indexOf('?') >= 0 ? '&' : '?') + 'p=' + p;
+}
 function swLinkHas(type, url) {
   if (!type || type === 'none') return false;
   return type === 'search' || !!String(url || '').trim();
@@ -20088,6 +20097,7 @@ function swLinkHref(type, url) {
   if (type === 'email') return 'mailto:' + u.replace(/^mailto:/i, '');
   if (type === 'map') return /^https?:\/\//i.test(u) ? u : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u);
   if (type === 'external') return /^https?:\/\//i.test(u) ? u : 'https://' + u;
+  if (type === 'viewer') return swViewerHref(u);
   return u;   // file, download
 }
 function openSmartLink(linkType, linkUrl, anchor) {

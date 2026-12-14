@@ -2387,6 +2387,7 @@ body.pv-resizing .pv-pane iframe { pointer-events: none; }
                 <option value="email">Email</option>
                 <option value="map">Map / Directions</option>
                 <option value="search">Open Site Search</option>
+                <option value="viewer">Viewer Page</option>
               </select>
             </div>
           </div>
@@ -2421,6 +2422,7 @@ body.pv-resizing .pv-pane iframe { pointer-events: none; }
                 <option value="email">Email</option>
                 <option value="map">Map / Directions</option>
                 <option value="search">Open Site Search</option>
+                <option value="viewer">Viewer Page</option>
               </select>
             </div>
           </div>
@@ -3076,6 +3078,7 @@ body.pv-resizing .pv-pane iframe { pointer-events: none; }
                 <option value="email">Email</option>
                 <option value="map">Map / Directions</option>
                 <option value="search">Open Site Search</option>
+                <option value="viewer">Viewer Page</option>
               </select>
             </div>
           </div>
@@ -3092,6 +3095,20 @@ body.pv-resizing .pv-pane iframe { pointer-events: none; }
             <input type="text" id="f_ctaUrl" placeholder="https://"/>
           </div>
           <div class="field-hint">Used by the nav and footer call-to-action button.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header" onclick="togglePanel(this)">
+          <div class="panel-title"><span class="panel-title-icon">🔖</span> Viewer page links <span class="mnu-file-tag">saved in config.js · Export</span></div>
+          <span class="panel-chevron">▼</span>
+        </div>
+        <div class="panel-body">
+          <div class="field-group" style="margin:0;">
+            <label for="f_viewerPath">Page viewer address</label>
+            <input type="text" id="f_viewerPath" placeholder="files/binder/page.html" spellcheck="false" autocomplete="off" oninput="vwSample()"/>
+            <div class="field-hint">For a page in your site folder that shows one page at a time (a binder, manual or catalog viewer). Any link set to <b>Viewer Page</b> just needs a page number and opens the viewer at that page in a new tab. The number goes on the end as <code>?p=9</code>; if your viewer expects it somewhere else, put <code>{n}</code> where it goes (e.g. <code>viewer.html#page={n}</code>). Empty = <code>files/binder/page.html</code>.</div>
+            <div class="field-hint" id="vwSampleOut" style="margin-top:6px;"></div>
+          </div>
         </div>
       </div>
 
@@ -3459,7 +3476,7 @@ let DATA = {
   footerLegalLinks:[],
   privacyPage:{ title:'', updated:'', body:'' },
   announcement:{ enabled:false, text:'', links:[], style:'subtle', position:'scroll', mobile:'swipe', tickerSpeed:'medium', dismissible:false, dismissDays:7, pages:[] },
-  navDefaultOpen:false, footerNavDefaultOpen:false, headerAlwaysSolid:false, navStyle:'auto', navAlign:'auto',
+  navDefaultOpen:false, footerNavDefaultOpen:false, headerAlwaysSolid:false, navStyle:'auto', navAlign:'auto', viewerPath:'',
   pageToggles:{home:true,about:true,contact:true},
   homeToggles:{stats:false,testimonials:true},
   customPages:[],
@@ -4373,6 +4390,7 @@ function loadForm() {
   if (footerNavOpenEl) footerNavOpenEl.checked = DATA.footerNavDefaultOpen === true;
   const headerSolidEl = document.getElementById('f_headerAlwaysSolid');
   if (headerSolidEl) headerSolidEl.checked = DATA.headerAlwaysSolid === true;
+  { const vp = document.getElementById('f_viewerPath'); if (vp) vp.value = DATA.viewerPath || ''; vwSample(); }
   { const ns = document.getElementById('f_navStyle'); if (ns) ns.value = ['bar', 'button'].includes(DATA.navStyle) ? DATA.navStyle : 'auto'; }
   { const na = document.getElementById('f_navAlign'); if (na) na.value = ['center', 'right'].includes(DATA.navAlign) ? DATA.navAlign : 'auto'; }
   loadCtaField(DATA.ctaLinkType || 'internal', DATA.ctaLinkUrl || 'contact', DATA.ctaAnchorId || '');
@@ -4992,6 +5010,7 @@ function collectData() {
   DATA.footerNavDefaultOpen = _footerNavOpenEl ? _footerNavOpenEl.checked : false;
   const _headerSolidEl = document.getElementById('f_headerAlwaysSolid');
   DATA.headerAlwaysSolid = _headerSolidEl ? _headerSolidEl.checked : false;
+  { const vp = document.getElementById('f_viewerPath'); if (vp) DATA.viewerPath = vp.value.trim(); }   // Viewer Page links (pages: swViewerHref)
   { const ns = document.getElementById('f_navStyle'); DATA.navStyle = ns && ['bar', 'button'].includes(ns.value) ? ns.value : 'auto'; }   // menu bar / menu button (pages: swNavStyle)
   { const na = document.getElementById('f_navAlign'); DATA.navAlign = na && ['center', 'right'].includes(na.value) ? na.value : 'auto'; }   // menu bar links centered / right
   DATA.ctaLinkType = getVal('f_ctaLinkType') || 'internal';
@@ -6030,7 +6049,7 @@ const QA_MAX = 4;
 const QA_TYPES = [
   ['internal', 'Internal Page'], ['phone', 'Phone (tap to call)'], ['sms', 'Text Message'], ['email', 'Email'],
   ['external', 'External URL'], ['file', 'File / Document'], ['download', 'Download a File'],
-  ['map', 'Map / Directions'], ['search', 'Open Site Search']
+  ['map', 'Map / Directions'], ['search', 'Open Site Search'], ['viewer', 'Viewer Page']
 ];
 const QA_PH = new Proxy({}, { get: (o, t) => (IL_INFO[t] || {}).ph || '' });
 const QA_URL_LABEL = new Proxy({}, { get: (o, t) => (IL_INFO[t] || {}).label || 'URL' });
@@ -11204,7 +11223,7 @@ function buildCpSectionTypeFields(sec, pi, si) {
 const IL_TYPES = [
   ['none', 'None'], ['internal', 'Internal Page'], ['external', 'External URL'], ['file', 'File / Document'],
   ['download', 'Download a File'], ['phone', 'Phone (tap to call)'], ['sms', 'Text Message'], ['email', 'Email'],
-  ['map', 'Map / Directions'], ['search', 'Open Site Search']
+  ['map', 'Map / Directions'], ['search', 'Open Site Search'], ['viewer', 'Viewer Page']
 ];
 const IL_INFO = {
   external: { label: 'External URL', ph: 'https://', hint: 'Opens in a new tab.' },
@@ -11214,10 +11233,19 @@ const IL_INFO = {
   sms:      { label: 'Phone Number', ph: '(555) 555-0199', hint: 'Starts a text message on phones.' },
   email:    { label: 'Email Address', ph: 'office@example.com', hint: 'Starts a new email. Add ?subject=Hello after the address to fill in the subject.' },
   map:      { label: 'Address or Map Link', ph: '123 Main St, Springfield', hint: 'Opens the address in Google Maps (new tab). A map link is opened as it is.' },
+  viewer:   { label: 'Page Number', ph: 'e.g. 9', hint: 'Opens that page of your page viewer in a new tab. The viewer’s address is set in Menu & Header → Viewer page links.' },
   search:   { label: 'Search Words (optional)', ph: 'e.g. holiday schedule', hint: 'Opens the site search, with these words filled in.' }
 };
 // Button text used when the label is left blank (same list as SW_LINK_LABEL in index*.html)
 const IL_DEFAULT_LABEL = { phone: 'Call Us', sms: 'Text Us', email: 'Email Us', map: 'Get Directions', download: 'Download', search: 'Search' };
+// Menu & Header → Viewer page links: shows what page 9 opens (same rule as the pages' swViewerHref)
+function vwSample() {
+  const el = document.getElementById('vwSampleOut'), inp = document.getElementById('f_viewerPath');
+  if (!el || !inp) return;
+  const base = inp.value.trim() || 'files/binder/page.html';
+  const href = /\{n\}/.test(base) ? base.replace(/\{n\}/g, 9) : base + (base.indexOf('?') >= 0 ? '&' : '?') + 'p=9';
+  el.innerHTML = 'Page 9 opens <code>' + escHtml(href) + '</code>';
+}
 function ilType(it, k) {
   const t = it[k.type];
   if (IL_TYPES.some(x => x[0] === t)) return t;

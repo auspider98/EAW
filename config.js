@@ -3128,6 +3128,76 @@ const SITE_CONFIG = {
       "navOnly": false
     },
     {
+      "slug": "calendar",
+      "navLabel": "Calendar",
+      "enabled": true,
+      "sections": [
+        {
+          "type": "text",
+          "label": "Timeline",
+          "background": "light",
+          "anchorId": "planning-calendar",
+          "heading": "Planning Calendar",
+          "body": "<p>Every target date from the guide on one calendar: bookings, mailings, money check-ins, the marriage license and the wedding weekend. Tap a date to see what's due, what it means, and which binder page to open.</p><p>These are <strong>targets</strong>, not appointments. When something real gets booked, like a tasting or a fitting, write it on that month's calendar page in Tab 02 <strong>Section 02 · Master Timeline</strong><a href=\"files/binder/page.html?p=11\" target=\"_blank\" rel=\"noopener\" title=\"Open this binder page\" style=\"display:inline-block;font-size:.72em;letter-spacing:.04em;border:1px solid currentColor;border-radius:10px;padding:0 7px;margin-left:5px;opacity:.75;white-space:nowrap;vertical-align:.1em;text-decoration:none;color:inherit;\">p. 11</a>.</p>"
+        },
+        {
+          "type": "calendar",
+          "label": "Month by month",
+          "background": "light",
+          "anchorId": "month",
+          "heading": "The calendar",
+          "body": "",
+          "evCats": [],
+          "showHolidays": false,
+          "calNav": "full",
+          "weekStart": "sun",
+          "calLayout": "side",
+          "calSideView": "list",
+          "emptyText": ""
+        },
+        {
+          "type": "events-list",
+          "label": "Coming up",
+          "background": "alt",
+          "anchorId": "next",
+          "heading": "Next on the list",
+          "body": "",
+          "evCats": [],
+          "showHolidays": false,
+          "evLayout": "cards",
+          "evLimit": 3,
+          "pastDays": "0",
+          "evGroup": false,
+          "emptyText": "Nothing coming up. Enjoy married life!"
+        },
+        {
+          "type": "cta",
+          "label": "",
+          "background": "dark",
+          "anchorId": "want-these-on-your-phone",
+          "heading": "Want these on your phone?",
+          "body": "<p>The Key Dates Calculator adds every deadline to your phone's calendar in one tap, using your county's license rules.</p>",
+          "cta_primary_linkLabel": "Open Key Dates Calculator",
+          "cta_secondary_linkLabel": "The timeline",
+          "cta_primary_linkType": "internal",
+          "cta_secondary_linkType": "internal",
+          "cta_primary_linkUrl": "tool-dates",
+          "cta_secondary_linkUrl": "timeline",
+          "cta_primary_anchorId": "",
+          "cta_secondary_anchorId": ""
+        }
+      ],
+      "jumpNav": {
+        "enabled": true,
+        "sticky": true,
+        "label": "On this page"
+      },
+      "emoji": "📄",
+      "parent": null,
+      "hiddenFromNav": false,
+      "navOnly": false
+    },
+    {
       "slug": "playbooks",
       "navLabel": "Playbooks",
       "enabled": true,
@@ -5142,76 +5212,6 @@ const SITE_CONFIG = {
       "navOnly": false
     },
     {
-      "slug": "calendar",
-      "navLabel": "Calendar",
-      "enabled": true,
-      "sections": [
-        {
-          "type": "text",
-          "label": "Timeline",
-          "background": "light",
-          "anchorId": "planning-calendar",
-          "heading": "Planning Calendar",
-          "body": "<p>Every target date from the guide on one calendar: bookings, mailings, money check-ins, the marriage license and the wedding weekend. Tap a date to see what's due, what it means, and which binder page to open.</p><p>These are <strong>targets</strong>, not appointments. When something real gets booked, like a tasting or a fitting, write it on that month's calendar page in Tab 02 <strong>Section 02 · Master Timeline</strong><a href=\"files/binder/page.html?p=11\" target=\"_blank\" rel=\"noopener\" title=\"Open this binder page\" style=\"display:inline-block;font-size:.72em;letter-spacing:.04em;border:1px solid currentColor;border-radius:10px;padding:0 7px;margin-left:5px;opacity:.75;white-space:nowrap;vertical-align:.1em;text-decoration:none;color:inherit;\">p. 11</a>.</p>"
-        },
-        {
-          "type": "calendar",
-          "label": "Month by month",
-          "background": "light",
-          "anchorId": "month",
-          "heading": "The calendar",
-          "body": "",
-          "evCats": [],
-          "showHolidays": false,
-          "calNav": "full",
-          "weekStart": "sun",
-          "calLayout": "side",
-          "calSideView": "list",
-          "emptyText": ""
-        },
-        {
-          "type": "events-list",
-          "label": "Coming up",
-          "background": "alt",
-          "anchorId": "next",
-          "heading": "Next on the list",
-          "body": "",
-          "evCats": [],
-          "showHolidays": false,
-          "evLayout": "cards",
-          "evLimit": 3,
-          "pastDays": "0",
-          "evGroup": false,
-          "emptyText": "Nothing coming up. Enjoy married life!"
-        },
-        {
-          "type": "cta",
-          "label": "",
-          "background": "dark",
-          "anchorId": "want-these-on-your-phone",
-          "heading": "Want these on your phone?",
-          "body": "<p>The Key Dates Calculator adds every deadline to your phone's calendar in one tap, using your county's license rules.</p>",
-          "cta_primary_linkLabel": "Open Key Dates Calculator",
-          "cta_secondary_linkLabel": "The timeline",
-          "cta_primary_linkType": "internal",
-          "cta_secondary_linkType": "internal",
-          "cta_primary_linkUrl": "tool-dates",
-          "cta_secondary_linkUrl": "timeline",
-          "cta_primary_anchorId": "",
-          "cta_secondary_anchorId": ""
-        }
-      ],
-      "jumpNav": {
-        "enabled": true,
-        "sticky": true,
-        "label": "On this page"
-      },
-      "emoji": "📄",
-      "parent": null,
-      "hiddenFromNav": false,
-      "navOnly": false
-    },
-    {
       "slug": "binder-index",
       "navLabel": "Binder Index",
       "enabled": true,
@@ -5968,7 +5968,7 @@ const SITE_CONFIG = {
     "highlightResult": true
   },
   "siteAccess": "public",
-  "_savedAt": 1797284664538,
+  "_savedAt": 1797285132644,
   "mapsApiKey": "",
   "footerBio": "",
   "ctaAnchorId": "",
@@ -6062,6 +6062,6 @@ const SITE_CONFIG = {
     "supplies": [],
     "parts": []
   },
-  "animateStats": false,
-  "_themeSeen": 1797284417686
+  "_themeSeen": 1797284417686,
+  "animateStats": false
 };

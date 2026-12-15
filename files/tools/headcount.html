@@ -47,4 +47,5 @@ const form = EA.bindForm(document.querySelector('.wrap'), 'headcount', { invited
 EA.header({ reset: () => form.reset() });
 
 }
+EA.gmOffer(c => ({ text: `${c.approved} people approved (${c.kids} children)${c.attending + c.declined ? `, ${c.attending} attending and ${c.declined} declined so far` : ''}.`, set: { invited: c.approved, kids: c.kids } }));
 </script></body></html>

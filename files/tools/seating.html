@@ -64,13 +64,15 @@ svg#plan{width:100%;display:block;touch-action:none;user-select:none;-webkit-use
 <div class="top"><div><div class="kicker">Tool · Reception</div><h1>Table &amp; Seating Organizer</h1>
 <p>Lay out the room, import your guest list, and seat everyone by dragging guests onto tables. Then print what you need for the binder, the caterer and the escort-card table.</p></div>
 <div class="bar" data-ea-bar>
- <button class="btn sm" type="button" id="bImport">Import guests</button>
+ <button class="btn sm" type="button" id="bGM">Update from Guest Manager</button>
+ <button class="btn ghost sm" type="button" id="bImport">Import a file</button>
  <button class="btn ghost sm" type="button" id="bPrint">Print…</button>
  <button class="btn ghost sm" type="button" id="bSave">Save layout file</button>
  <button class="btn ghost sm" type="button" id="bOpen">Open layout file</button>
  <input type="file" id="fOpen" accept=".json,application/json" hidden>
 </div></div>
 
+<div class="warnbox" id="remind" hidden style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"></div>
 <div class="layout">
  <div>
   <div class="planbox">
@@ -128,7 +130,14 @@ const uid = p => p + Math.random().toString(36).slice(2, 9);
 const DEF = () => ({ v: 1, room: { w: 40, l: 60 }, items: [{ id: uid('i'), kind: 'dance', x: 20, y: 34, w: 16, h: 16, name: 'Dance floor' }, { id: uid('i'), kind: 'sweet', x: 20, y: 22, name: 'Sweetheart', seats: 2 }], guests: [] });
 let S = EA.load('seating', null) || DEF();
 let sel = null, selGuest = null;
-const save = () => EA.save('seating', S);
+const save = () => { S.changedAt = Date.now(); EA.save('seating', S); remind(); };
+function remind() {
+  const el = document.getElementById('remind'); if (!el) return;
+  const seated = (S.guests || []).some(g => g.table);
+  const stale = seated && (S.changedAt || 0) > (S.fileSavedAt || 0) + 1000;
+  el.hidden = !stale; el.style.display = stale ? 'flex' : 'none';
+  if (stale) el.innerHTML = `<span><b>Seating changed since your last layout file${S.fileSavedAt ? ' (' + new Date(S.fileSavedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ')' : ''}.</b> The layout file is the real record; this browser only keeps a working copy.</span><button class="btn sm" type="button" onclick="document.getElementById('bSave').click()">Save layout file</button>`;
+}
 const kind = it => K[it.kind] || K.round60;
 const isGuestTable = it => !!kind(it).guest;
 const dims = it => { const k = kind(it); if (k.shape === 'circle') return { w: k.d, h: k.d }; const w = it.w || k.w, h = it.h || k.h; return it.rot ? { w: h, h: w } : { w, h }; };
@@ -441,18 +450,71 @@ const tent = EA.load('space-result', null);
 if (tent) { const b = $('#bTent'); b.hidden = false; b.textContent = `Use tent planner size (${tent.w}×${tent.l})`; b.onclick = () => { rw.value = Math.min(tent.w, tent.l); rl.value = Math.max(tent.w, tent.l); setRoom(); }; }
 
 /* ───────── save / open layout file, CSV export ───────── */
-$('#bSave').onclick = () => EA.download(`seating-layout-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ea-seating', v: 1, saved: new Date().toISOString(), room: S.room, items: S.items, guests: S.guests }, null, 1), 'application/json');
+$('#bSave').onclick = () => { S.fileSavedAt = Date.now(); EA.save('seating', S); remind(); EA.download(`seating-layout-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ea-seating', v: 1, saved: new Date().toISOString(), room: S.room, items: S.items, guests: S.guests, changedAt: S.changedAt, fileSavedAt: S.fileSavedAt }, null, 1), 'application/json'); };
 $('#bOpen').onclick = () => $('#fOpen').click();
 $('#fOpen').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const d = JSON.parse(await f.text()); if (d.app !== 'ea-seating' || !Array.isArray(d.items)) throw new Error('This isn\'t a seating layout file.');
     dialog(`<h2>Open this layout?</h2><p>${d.items.length} items and ${(d.guests || []).length} guests${d.saved ? `, saved ${new Date(d.saved).toLocaleString()}` : ''}. This replaces the layout on screen. Save a file first if you want to keep the current one.</p><div class="bar"><button class="btn" id="oOk" type="button">Open it</button><button class="btn ghost" id="oC" type="button">Cancel</button></div>`, (dd, close) => {
       dd.querySelector('#oC').onclick = close;
-      dd.querySelector('#oOk').onclick = () => { S = { v: 1, room: d.room || { w: 40, l: 60 }, items: d.items, guests: d.guests || [] }; rw.value = S.room.w; rl.value = S.room.l; sel = null; save(); close(); drawAll(); };
+      dd.querySelector('#oOk').onclick = () => { S = { v: 1, room: d.room || { w: 40, l: 60 }, items: d.items, guests: d.guests || [], changedAt: Date.now(), fileSavedAt: Date.now() }; rw.value = S.room.w; rl.value = S.room.l; sel = null; EA.save('seating', S); remind(); close(); drawAll(); };
     });
   } catch (err) { dialog(`<h2>Couldn't open that file</h2><p>${esc(err.message)}</p><button class="btn" id="ok" type="button">OK</button>`, (d2, c2) => d2.querySelector('#ok').onclick = c2); }
   e.target.value = '';
 };
+
+/* ───────── Guest Manager sync (households, matched by Household ID) ───────── */
+function gmUnits() {
+  const M = EA.load('guest-manager', null);
+  if (!M || !Array.isArray(M.guests)) return null;
+  const units = [];
+  (M.households || []).forEach(h => {
+    const ms = M.guests.filter(g => g.hh === h.id && g.approval === 'Approved' && g.rsvp !== 'Declined');
+    if (!ms.length) return;
+    const all = M.guests.filter(g => g.hh === h.id && g.approval === 'Approved');
+    const lasts = [...new Set(ms.map(g => g.last).filter(Boolean))];
+    const nm = ms.length === all.length && h.name ? h.name : (lasts.length === 1 ? ms.map(g => g.first).join(' & ') + ' ' + lasts[0] : ms.map(g => (g.first + ' ' + g.last).trim()).join(' & '));
+    const meals = {}; ms.forEach(g => { if (g.meal) meals[g.meal] = (meals[g.meal] || 0) + 1; });
+    const side = [...new Set(ms.map(g => g.side).filter(Boolean))].join('/');
+    units.push({ id: h.id, gm: true, name: nm, last: (ms.find(g => g.last && !/^of /i.test(g.last)) || ms[0]).last || '', size: ms.length,
+      rsvp: ms.every(g => g.rsvp === 'Attending') ? 'Attending' : ms.some(g => g.rsvp === 'Attending') ? 'Some attending' : 'Awaiting',
+      meal: Object.entries(meals).map(([k, n]) => (n > 1 ? n + ' ' : '') + k).join(', '), side, notes: ms.map(g => g.first + (g.age === 'Child' ? ' (child)' : '') + (g.diet ? ' · ' + g.diet : '')).join(', '), members: ms.map(g => (g.first + ' ' + g.last).trim()) });
+  });
+  return { units, file: M.file && M.file.name, savedAt: M.savedAt, dirty: M.dirty };
+}
+$('#bGM').onclick = () => {
+  const r = gmUnits();
+  if (!r || !r.units.length) return dialog(`<h2>No Guest Manager list yet</h2><p>Open the <a href="guests.html">Guest Manager</a> in this browser, open the master workbook or import guest files, then come back here. Approved guests who haven't declined are brought in as households.</p><button class="btn" id="ok" type="button">OK</button>`, (d, c) => d.querySelector('#ok').onclick = c);
+  const cur = new Map(S.guests.map(g => [g.id, g]));
+  const inc = new Map(r.units.map(u => [u.id, u]));
+  const added = r.units.filter(u => !cur.has(u.id));
+  const removed = S.guests.filter(g => g.gm && !inc.has(g.id));
+  const resized = r.units.filter(u => cur.has(u.id) && +cur.get(u.id).size !== u.size);
+  const renamed = r.units.filter(u => cur.has(u.id) && cur.get(u.id).name !== u.name && +cur.get(u.id).size === u.size);
+  const others = S.guests.filter(g => !g.gm);
+  // seats after the update
+  const after = S.items.filter(isGuestTable).map(it => { const n = r.units.filter(u => cur.has(u.id) && cur.get(u.id).table === it.id).reduce((s, u) => s + u.size, 0) + (others.length ? others.filter(g => g.table === it.id).reduce((s, g) => s + (+g.size || 1), 0) : 0); return { it, n, cap: cap(it) }; }).filter(x => x.n > x.cap);
+  const li = (arr, f) => arr.length ? '<ul style="margin:4px 0 10px;padding-left:18px">' + arr.slice(0, 40).map(x => `<li>${f(x)}</li>`).join('') + (arr.length > 40 ? `<li>… and ${arr.length - 40} more</li>` : '') + '</ul>' : '';
+  const tname = id => { const it = S.items.find(i => i.id === id); return it ? esc(it.name || 'a table') : ''; };
+  let h = `<h2>Update from the Guest Manager</h2><p class="lbl">${r.units.length} households (${r.units.reduce((s, u) => s + u.size, 0)} people) who are approved and haven't declined${r.file ? ', from ' + esc(r.file) : ''}.${r.dirty ? ' <b style="color:var(--warn)">The Guest Manager has changes not yet saved to its workbook.</b>' : ''}</p>`;
+  h += `<p><b>${added.length}</b> new · <b>${removed.length}</b> leaving · <b>${resized.length}</b> changed size · <b>${r.units.length - added.length - resized.length}</b> unchanged and keeping their seats</p>`;
+  if (added.length) h += `<h3 style="font-size:18px;margin:8px 0 0">New, not seated yet</h3>` + li(added, u => `${esc(u.name)} <span class="lbl">(${u.size})</span>`);
+  if (removed.length) h += `<h3 style="font-size:18px;margin:8px 0 0">Leaving the chart (declined, not approved, or removed)</h3>` + li(removed, g => `${esc(g.name)}${g.table ? ` <span class="pill warn">was at ${tname(g.table)}</span>` : ''}`);
+  if (resized.length) h += `<h3 style="font-size:18px;margin:8px 0 0">Party size changed</h3>` + li(resized, u => `${esc(u.name)}: ${cur.get(u.id).size} → ${u.size}${cur.get(u.id).table ? ` <span class="lbl">at ${tname(cur.get(u.id).table)}</span>` : ''}`);
+  if (after.length) h += `<div class="warnbox">After this update ${after.map(x => `<b>${esc(x.it.name || 'a table')}</b> has ${x.n} for ${x.cap} seats`).join(', ')}. You can move people after updating.</div>`;
+  if (others.length) h += `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="gmDrop" checked> Remove ${others.length} guests that came from an imported file or were typed in here, not from the Guest Manager</label>`;
+  h += `<div class="bar" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost" id="gmC" type="button">Cancel</button><button class="btn" id="gmOk" type="button">Update the chart</button></div>`;
+  dialog(h, (d, close) => {
+    d.querySelector('#gmC').onclick = close;
+    d.querySelector('#gmOk').onclick = () => {
+      const drop = d.querySelector('#gmDrop') && d.querySelector('#gmDrop').checked;
+      const keep = drop ? [] : others;
+      S.guests = keep.concat(r.units.map(u => { const old = cur.get(u.id); const table = old && old.table && S.items.some(i => i.id === old.table) ? old.table : null; return Object.assign({}, u, { table }); }));
+      save(); close(); drawAll();
+    };
+  });
+};
+remind();
 $('#bCsv').onclick = () => {
   const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
   const rows = [['Guest name(s)', 'Last name', 'Party size', 'Table', 'Meals', 'Side', 'Notes']].concat(sorted().map(g => [g.name, g.last || lastName(g.name), g.size || 1, g.table ? tName(S.items.find(i => i.id === g.table) || {}) : '', g.meal || '', g.side || '', g.notes || '']));

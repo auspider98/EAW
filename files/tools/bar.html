@@ -51,4 +51,5 @@ const form = EA.bindForm(document.querySelector('.wrap'), 'bar', { adults: '', h
 EA.header({ reset: () => form.reset() });
 
 }
+EA.gmOffer(c => ({ text: `${c.expAdults} adults expected (approved and not declined).`, set: { adults: c.expAdults } }));
 </script></body></html>

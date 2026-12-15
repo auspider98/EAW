@@ -56,4 +56,5 @@ document.getElementById('send').onclick = () => { if (!best) return; EA.save('sp
 EA.header({ reset: () => form.reset() });
 
 }
+EA.gmOffer(c => ({ text: `${c.expected} guests expected (approved and not declined).`, set: { guests: c.expected } }));
 </script></body></html>

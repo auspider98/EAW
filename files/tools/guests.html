@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest Manager · Evan &amp; Auburn wedding tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+<style>
+.btn:disabled{opacity:.4;cursor:default}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;margin:-4px 0 14px}
+.status .dot{width:9px;height:9px;border-radius:50%;background:#9AA596;display:inline-block}
+.status.dirty .dot{background:var(--warn)}
+.status.clean .dot{background:var(--acc)}
+.empty{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.empty .card h3{font-size:24px;margin-bottom:6px}
+.empty .card p{margin:0 0 10px;color:var(--mut);font-size:15px}
+.allot{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:12px}
+.allot .a{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.allot .a b{font-family:var(--serif);font-size:24px;font-weight:400}
+.allot .a .meter{height:6px;border-radius:9px;background:var(--tint);margin-top:6px;overflow:hidden}
+.allot .a .meter i{display:block;height:100%;background:var(--acc)}
+.allot .a.near .meter i{background:#C9A13B}.allot .a.over .meter i{background:var(--warn)}
+.allot .a.over b{color:var(--warn)}
+.allot .a small{color:var(--mut);font-size:12px}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}
+.counts div{background:var(--tint);border-radius:10px;padding:8px 10px}
+.counts b{display:block;font-family:var(--serif);font-size:28px;font-weight:400;line-height:1}
+.counts span{font-size:12px;color:var(--mut)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters input[type=search]{flex:1;min-width:180px}
+.filters select{width:auto}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;min-height:34px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bulk{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--tint);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+.bulk.on{display:flex}
+table.hh{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+table.hh th{text-align:left;font-weight:500;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding:6px;border-bottom:1.5px solid var(--ink)}
+table.hh td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.hh tr.row{cursor:pointer}
+table.hh tr.row:hover td{background:#FAFBF9}
+table.hh tr.dim td{color:#9AA596}
+table.hh .nm{font-weight:400}
+table.hh .mem{font-size:13px;color:var(--mut);margin-top:2px}
+.tag{display:inline-block;font-size:11px;border-radius:99px;padding:1px 8px;background:var(--tint);margin:2px 4px 0 0;white-space:nowrap}
+.tag.att{background:#DDE7DA}.tag.dec{background:#EFE4DD;color:var(--warn)}.tag.may{background:#F3ECD6}.tag.not{background:#EEE;color:#888;text-decoration:line-through}
+.dlg-bg{position:fixed;inset:0;background:rgba(20,24,20,.45);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto}
+.dlg{background:#fff;border-radius:16px;max-width:980px;width:100%;padding:20px 22px}
+.dlg.narrow{max-width:620px}
+.dlg h2{font-size:30px;margin-bottom:10px}
+.dlg h3{font-size:20px;margin:16px 0 6px}
+.dlg .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.dlg .foot .l{margin-right:auto}
+.addr{display:grid;gap:8px;grid-template-columns:2fr 1.2fr .5fr .7fr}
+@media(max-width:700px){.addr{grid-template-columns:1fr 1fr}}
+.mtab{width:100%;border-collapse:collapse;font-size:14px}
+.mtab th{text-align:left;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:4px}
+.mtab td{padding:3px;vertical-align:middle}
+.mtab input,.mtab select{font-size:14px;padding:6px 7px}
+.mtab tr.more td{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.mtab .more .fields{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.x{border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer;padding:4px 8px}
+.rev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.rev h3{margin:0 0 6px;font-size:22px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rev h3 small{font-family:var(--sans);font-size:13px;color:var(--mut)}
+.rev label.ck{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+.rev label.ck:last-child{border-bottom:0}
+.rev .grp{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin:10px 0 2px}
+.rev .why{color:var(--warn);font-size:13px}
+.hint{font-size:13px;color:var(--mut)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;font-size:14px}
+.pair .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+@media print{.bar,.filters,.bulk,.status,.allot,.empty{display:none!important}}
+</style></head>
+<body><div class="wrap">
+<div class="top"><div><div class="kicker">Tool · Guests</div><h1>Guest Manager</h1>
+<p>Combine everyone's guest lists into one master list, approve and edit households, track RSVPs and meals, then save it all back to the master workbook.</p></div>
+<div class="bar" data-ea-bar>
+ <button class="btn sm" type="button" id="bOpen">Open master workbook</button>
+ <button class="btn sm" type="button" id="bSave" disabled>Save to workbook</button>
+ <button class="btn ghost sm" type="button" id="bImport">Import guest files</button>
+ <button class="btn ghost sm" type="button" id="bAdd">Add household</button>
+ <button class="btn ghost sm" type="button" id="bMore">More ▾</button>
+</div></div>
+<div class="status" id="status"></div>
+<div id="main"></div>
+<input type="file" id="fOpen" accept=".xlsx" hidden>
+<input type="file" id="fImport" accept=".xlsx,.xls,.csv,.numbers,.ods" multiple hidden>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="tools.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), esc = EA.esc;
+const KEY = 'guest-manager';
+const APPROVAL = ['Approved', 'Maybe', 'Not invited'], RSVP = ['Awaiting', 'Attending', 'Declined'], AGE = ['Adult', 'Child'];
+const ROLES = ['Guest', 'Wedding party', 'Parent', 'Grandparent', 'Officiant', 'Vendor meal'];
+const DEF_CONTRIB = [{ name: 'Evan', side: 'Evan', allot: '' }, { name: 'Auburn', side: 'Auburn', allot: '' }, { name: 'Osborne family', side: 'Evan', allot: '' }, { name: 'Collake family', side: 'Auburn', allot: '' }];
+const G_COLS = ['id', 'hh', 'first', 'last', 'age', 'contributor', 'side', 'approval', 'rsvp', 'meal', 'diet', 'role', 'email', 'phone', 'how', 'notes', 'src'];
+const H_COLS = ['id', 'name', 'contributor', 'street', 'city', 'state', 'zip', 'std', 'inv', 'gift', 'ty', 'notes', 'src'];
+const H_DATES = ['std', 'inv', 'ty'];
+const blank = () => ({ v: 1, file: null, contributors: DEF_CONTRIB.map(c => ({ ...c })), households: [], guests: [], meals: ['Chicken', 'Beef', 'Fish', 'Vegetarian', 'Kids meal'], dismissed: [], dirty: false, savedAt: null });
+let S = Object.assign(blank(), EA.load(KEY, {}));
+let F = { q: '', contributor: '', approval: 'active', rsvp: '', nomeal: false, noaddr: false };
+const sel = new Set();
+let handle = null;              // FileSystemFileHandle of the master (Chrome/Edge)
+const canFS = 'showOpenFilePicker' in window;
+
+// ---------- helpers ----------
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+const nameKey = g => norm(g.first) + '|' + norm(g.last);
+const isPlaceholder = g => /^guest$/i.test(String(g.first || '').trim()) || !String(g.first || '').trim();
+const persist = (dirty = true) => { if (dirty) S.dirty = true; EA.save(KEY, S); };
+const nextId = (arr, p) => { let m = 0; arr.forEach(x => { const n = parseInt(String(x.id || '').replace(/\D/g, '')); if (n > m) m = n; }); return p + String(m + 1).padStart(4, '0'); };
+const hhOf = id => S.households.find(h => h.id === id);
+const members = h => S.guests.filter(g => g.hh === h.id);
+const contrib = n => S.contributors.find(c => c.name === n);
+const sideOf = n => (contrib(n) || {}).side || '';
+const fmtTime = t => t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+function envName(ms) {
+  ms = ms.filter(g => g.approval !== 'Not invited'); if (!ms.length) return '';
+  const ad = ms.filter(g => g.age !== 'Child'), kids = ms.filter(g => g.age === 'Child');
+  const base = ad.length ? ad : kids;
+  const real = base.filter(g => !isPlaceholder(g)), plus = base.length - real.length;
+  const lasts = [...new Set(real.map(g => (g.last || '').trim()).filter(Boolean))];
+  const join = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
+  let s = lasts.length <= 1 ? join(real.map(g => g.first)) + (lasts[0] ? ' ' + lasts[0] : '') : join(real.map(g => (g.first + ' ' + (g.last || '')).trim()));
+  if (plus) s += (s ? ' & ' : '') + 'Guest';
+  if (ad.length && kids.length) s += ' and family';
+  return s.trim();
+}
+function dialog(html, cls) {
+  const bg = document.createElement('div'); bg.className = 'dlg-bg';
+  bg.innerHTML = `<div class="dlg ${cls || ''}" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); document.removeEventListener('keydown', k); };
+  const k = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', k);
+  bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+  bg.querySelectorAll('[data-close]').forEach(b => b.onclick = close);
+  return { d: bg.firstElementChild, close };
+}
+const opts = (list, v, blankLabel) => (blankLabel != null ? `<option value="">${esc(blankLabel)}</option>` : '') + list.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('');
+const sure = (b, label, fn) => { if (b.dataset.sure) fn(); else { b.dataset.sure = 1; const t = b.textContent; b.textContent = label; setTimeout(() => { b.textContent = t; delete b.dataset.sure; }, 3000); } };
+
+// ---------- workbook I/O ----------
+const cellVal = v => {
+  if (v == null) return '';
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  if (typeof v === 'object') { if ('result' in v) return cellVal(v.result); if (v.richText) return v.richText.map(t => t.text).join(''); if ('text' in v) return String(v.text); return ''; }
+  return String(v).trim();
+};
+function readMaster(wb) {
+  const gws = wb.getWorksheet('Guests'), hws = wb.getWorksheet('Households'), cws = wb.getWorksheet('Contributors');
+  if (!gws || !hws || !cws) throw new Error('This doesn\'t look like the master workbook (it needs Guests, Households and Contributors tabs).');
+  const rows = (ws, cols) => { const out = []; ws.eachRow((r, i) => { if (i < 2) return; const o = {}; cols.forEach((k, j) => o[k] = cellVal(r.getCell(j + 1).value)); if (o.id || o.first || o.name) out.push(o); }); return out; };
+  const guests = rows(gws, G_COLS), households = rows(hws, H_COLS);
+  guests.forEach(g => { g.alias = []; if (g.src.includes('||')) { const p = g.src.split('||'); g.src = p[0]; g.alias = p.slice(1); } g.approval = g.approval || 'Approved'; g.rsvp = g.rsvp || 'Awaiting'; g.age = g.age || 'Adult'; });
+  const contributors = []; for (let r = 2; r <= 11; r++) { const n = cellVal(cws.getCell(r, 1).value); if (n) contributors.push({ name: n, side: cellVal(cws.getCell(r, 2).value), allot: cellVal(cws.getCell(r, 3).value) }); }
+  const meals = []; const lws = wb.getWorksheet('Lists'); if (lws) for (let r = 2; r <= 12; r++) { const m = cellVal(lws.getCell(r, 4).value); if (m) meals.push(m); }
+  let meta = {}; const mws = wb.getWorksheet('Manager data'); if (mws) try { meta = JSON.parse(cellVal(mws.getCell('A1').value) || '{}'); } catch (e) {}
+  // households referenced by guests but missing get created
+  guests.forEach(g => { if (g.hh && !households.some(h => h.id === g.hh)) households.push({ id: g.hh, name: '', contributor: g.contributor }); });
+  guests.forEach(g => { if (!g.id) g.id = nextId(guests, 'G'); if (!g.hh) { const h = { id: nextId(households, 'H'), contributor: g.contributor }; households.push(h); g.hh = h.id; } });
+  households.forEach(h => H_COLS.forEach(k => h[k] = h[k] || ''));
+  return { guests, households, contributors: contributors.length ? contributors : DEF_CONTRIB.map(c => ({ ...c })), meals: meals.length ? meals : S.meals, dismissed: meta.dismissed || [] };
+}
+function writeMaster(wb) {
+  const gws = wb.getWorksheet('Guests'), hws = wb.getWorksheet('Households'), cws = wb.getWorksheet('Contributors');
+  if (!gws || !hws || !cws) throw new Error('The chosen file isn\'t the master workbook.');
+  const put = (ws, list, cols, dates, extra) => {
+    const last = Math.max(ws.rowCount, list.length + 1);
+    for (let r = 2; r <= last; r++) {
+      const o = list[r - 2];
+      cols.forEach((k, j) => {
+        let v = o ? o[k] : null;
+        if (o && k === 'src' && o.alias && o.alias.length) v = [o.src].concat(o.alias).join('||');
+        if (v === '' || v == null) v = null;
+        else if (dates && dates.includes(k) && /^\d{4}-\d\d-\d\d$/.test(v)) { const [y, m, d] = v.split('-').map(Number); v = new Date(Date.UTC(y, m - 1, d)); }
+        ws.getCell(r, j + 1).value = v;
+      });
+      if (o && extra) extra(ws, r);
+    }
+  };
+  const gs = S.guests.slice().sort((a, b) => a.id.localeCompare(b.id));
+  gs.forEach(g => g.side = sideOf(g.contributor) || g.side);
+  put(gws, gs, G_COLS);
+  put(hws, S.households.slice().sort((a, b) => a.id.localeCompare(b.id)), H_COLS, H_DATES, (ws, r) => {
+    ws.getCell(r, 14).value = { formula: `IF(A${r}="","",COUNTIFS(Guests!$B:$B,A${r},Guests!$H:$H,"Approved"))` };
+    ws.getCell(r, 15).value = { formula: `IF(A${r}="","",COUNTIFS(Guests!$B:$B,A${r},Guests!$I:$I,"Attending"))` };
+  });
+  for (let r = 2; r <= 11; r++) { const c = S.contributors[r - 2]; [c && c.name, c && c.side, c && c.allot !== '' ? Number(c.allot) : null].forEach((v, j) => cws.getCell(r, j + 1).value = v || (v === 0 ? 0 : null)); }
+  let mws = wb.getWorksheet('Manager data'); if (!mws) { mws = wb.addWorksheet('Manager data'); mws.state = 'hidden'; }
+  mws.getCell('A1').value = JSON.stringify({ dismissed: S.dismissed, savedBy: 'Guest Manager', savedAt: new Date().toISOString() });
+  wb.calcProperties = wb.calcProperties || {}; wb.calcProperties.fullCalcOnLoad = true;
+}
+async function loadWB(buf) { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); return wb; }
+function adopt(data, name, stamp) {
+  Object.assign(S, data, { file: { name, stamp }, dirty: false, savedAt: Date.now() }); sel.clear(); persist(false); render();
+}
+async function openMaster() {
+  if (S.dirty && S.guests.length && !confirm('You have changes that aren\'t saved to a workbook yet. Opening a workbook replaces them. Continue?')) return;
+  if (canFS) {
+    try {
+      const [h] = await window.showOpenFilePicker({ types: [{ description: 'Excel workbook', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] });
+      const f = await h.getFile(); const data = readMaster(await loadWB(await f.arrayBuffer()));
+      handle = h; idbSet(h); adopt(data, f.name, f.lastModified); toast(`Opened ${f.name}: ${data.guests.length} guests in ${data.households.length} households.`); return;
+    } catch (e) { if (e.name === 'AbortError') return; if (e.name !== 'SecurityError' && e.name !== 'TypeError') return alert(e.message); }
+  }
+  pickFile($('#fOpen'), async f => { try { const data = readMaster(await loadWB(await f.arrayBuffer())); handle = null; adopt(data, f.name, f.lastModified); toast(`Opened ${f.name}.`); } catch (e) { alert(e.message); } });
+}
+function pickFile(inp, fn) { inp.value = ''; inp.onchange = () => { if (inp.files.length) fn(inp.multiple ? [...inp.files] : inp.files[0]); }; inp.click(); }
+async function saveMaster() {
+  if (!S.file) return openMaster();
+  try {
+    if (!handle) handle = await idbGet();
+    if (handle && canFS) {
+      if ((await handle.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('Permission to save was not given.');
+      const f = await handle.getFile();
+      const wb = await loadWB(await f.arrayBuffer());
+      if (S.file.stamp && f.lastModified > S.file.stamp + 2000) {
+        const theirs = readMaster(wb);
+        const sameGuests = JSON.stringify(theirs.guests.map(g => G_COLS.map(k => g[k]))) === JSON.stringify(S.guests.slice().sort((a, b) => a.id.localeCompare(b.id)).map(g => G_COLS.map(k => k === 'side' ? (sideOf(g.contributor) || g.side) : g[k])));
+        if (!sameGuests) {
+          const ok = await choose('The workbook was changed somewhere else', `<p>${esc(f.name)} was saved after the Guest Manager last read it, and its guest tabs don't match what's here. Budget, payments and other tabs always keep their latest edits either way.</p>`, [['Replace guest tabs with this list', 'mine'], ['Load the workbook\'s guests instead', 'theirs']]);
+          if (!ok) return;
+          if (ok === 'theirs') { adopt(theirs, f.name, f.lastModified); return toast('Loaded the guests from the workbook.'); }
+        }
+      }
+      writeMaster(wb);
+      const w = await handle.createWritable(); await w.write(await wb.xlsx.writeBuffer()); await w.close();
+      const f2 = await handle.getFile();
+      S.file = { name: f2.name, stamp: f2.lastModified }; S.dirty = false; S.savedAt = Date.now(); persist(false); render(); toast(`Saved to ${f2.name}.`);
+      return;
+    }
+  } catch (e) { if (e.name === 'AbortError') return; if (!/NotAllowed|Security/.test(e.name)) { alert('Couldn\'t save: ' + e.message + '\n\nIs the workbook open in Excel? Close it there and try again.'); return; } }
+  // Fallback (Safari, Firefox, or no saved file handle): pick the current master, download an updated copy.
+  const go = await choose('Save a new copy', `<p>This browser can't save over a file directly, so the Guest Manager will update your current master and download it as a new copy. Choose the latest master workbook (it may have budget edits) and it will be saved as <b>${esc(S.file.name)}</b> in your Downloads folder. Replace the old file with it.</p><p class="hint">Chrome or Edge on the laptop can save straight to the file instead.</p>`, [['Choose the master workbook', 'go']]);
+  if (!go) return;
+  pickFile($('#fOpen'), async f => {
+    try { const wb = await loadWB(await f.arrayBuffer()); writeMaster(wb); const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = S.file.name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 800);
+      S.dirty = false; S.savedAt = Date.now(); persist(false); render(); toast('Downloaded the updated workbook.');
+    } catch (e) { alert(e.message); }
+  });
+}
+function choose(title, body, buttons) {
+  return new Promise(res => { const { d, close } = dialog(`<h2>${esc(title)}</h2>${body}<div class="foot"><button class="btn ghost" data-close>Cancel</button>${buttons.map(([l, v]) => `<button class="btn" data-v="${v}">${esc(l)}</button>`).join('')}</div>`, 'narrow');
+    d.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { close(); res(null); });
+    d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { close(); res(b.dataset.v); }); });
+}
+// file handle persistence (Chrome keeps it in IndexedDB so Save works after a reload)
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('ea-guest-manager', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbSet(h) { try { const db = await idb(); db.transaction('h', 'readwrite').objectStore('h').put(h, 'master'); } catch (e) {} }
+async function idbGet() { try { const db = await idb(); return await new Promise(res => { const q = db.transaction('h').objectStore('h').get('master'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+
+// ---------- import contributor files ----------
+function parseSheetFile(name, buf) {
+  const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+  const names = wb.SheetNames.slice().sort((a, b) => (/guest/i.test(b) ? 1 : 0) - (/guest/i.test(a) ? 1 : 0));
+  for (const sn of names) {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '', raw: false });
+    let contributor = '';
+    rows.slice(0, 6).forEach(r => r.forEach((c, i) => { if (/^contributor:?$/i.test(String(c).trim()) && r[i + 1]) contributor = String(r[i + 1]).trim(); }));
+    const hi = rows.findIndex(r => r.some(c => /^\s*first(\s*name)?\s*$/i.test(c)) && r.some(c => /^\s*(last|sur)(\s*name)?\s*$/i.test(c)));
+    if (hi < 0) continue;
+    const H = rows[hi].map(c => String(c).toLowerCase().trim());
+    const col = re => H.findIndex(h => h && re.test(h));
+    const m = { hh: col(/household/), first: col(/first/), last: col(/last/), age: col(/adult|child|age/), street: col(/street|address/), city: col(/city|town/), state: col(/^state|province/), zip: col(/zip|postal/),
+      email: col(/e-?mail/), phone: col(/phone|cell|mobile/), how: col(/know|relationship/), diet: col(/diet|allerg/), notes: col(/note/) };
+    const people = [];
+    rows.slice(hi + 1).forEach(r => {
+      const g = {}; Object.keys(m).forEach(k => g[k] = m[k] >= 0 ? String(r[m[k]] == null ? '' : r[m[k]]).trim() : '');
+      if (!g.first && !g.last) return;
+      if (/^total/i.test(g.first)) return;
+      g.age = /child|kid|minor/i.test(g.age) ? 'Child' : 'Adult';
+      people.push(g);
+    });
+    if (!contributor) { const n = name.toLowerCase(); const c = S.contributors.find(c => n.includes(c.name.toLowerCase())) || S.contributors.find(c => n.includes(c.name.toLowerCase().split(' ')[0])); contributor = c ? c.name : ''; }
+    return { file: name, contributor, people };
+  }
+  return { file: name, contributor: '', people: [], error: 'No sheet with "First name" and "Last name" columns was found.' };
+}
+function analyze(pf, pending) {
+  const c = pf.contributor, srcOf = g => c + '|' + norm(g.first) + '|' + norm(g.last);
+  const bySrc = new Map(); S.guests.forEach(g => { [g.src].concat(g.alias || []).forEach(s => s && bySrc.set(s, g)); });
+  const byName = new Map(); S.guests.concat(pending || []).forEach(g => { if (!isPlaceholder(g)) { const k = nameKey(g); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(g); } });
+  // group into households by Household #; blank # = own household
+  let auto = 0; const groups = new Map();
+  pf.people.forEach(p => { const k = p.hh ? 'n' + p.hh : 'a' + (auto++); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); });
+  const out = { newHH: [], changes: [], dups: [], missing: [], groups };
+  const seen = new Set();
+  groups.forEach((ps, k) => {
+    const addr = ps.find(p => p.street) || {};
+    let existingHH = null; ps.forEach(p => { const g = bySrc.get(srcOf(p)); if (g && !existingHH) existingHH = g.hh; });
+    const fresh = [];
+    ps.forEach(p => {
+      const src = srcOf(p); seen.add(src);
+      const g = bySrc.get(src);
+      if (g) {
+        ['age', 'email', 'phone', 'how', 'diet', 'notes'].forEach(f => { if (p[f] && p[f] !== (g[f] || '')) out.changes.push({ g, f: ({ age: 'adult or child', how: 'how they know them', diet: 'dietary needs' })[f] || f, k: f, from: g[f] || '', to: p[f] }); });
+        const h = hhOf(g.hh);
+        if (h && addr.street && ['street', 'city', 'state', 'zip'].some(f => (addr[f] || '') !== (h[f] || ''))) {
+          const key = h.id; if (!out.changes.some(x => x.h === h)) out.changes.push({ h, f: 'address', from: [h.street, h.city, h.state, h.zip].filter(Boolean).join(', '), to: [addr.street, addr.city, addr.state, addr.zip].filter(Boolean).join(', '), addr });
+        }
+        return;
+      }
+      const dup = !isPlaceholder(p) && (byName.get(norm(p.first) + '|' + norm(p.last)) || [])[0];
+      if (dup) out.dups.push({ p, src, g: dup }); else fresh.push({ p, src });
+    });
+    if (fresh.length) out.newHH.push({ key: k, people: fresh, addr, joinHH: existingHH });
+  });
+  S.guests.forEach(g => { if (g.contributor === c && g.src && g.src.startsWith(c + '|') && !seen.has(g.src) && !(g.alias || []).some(a => seen.has(a))) out.missing.push(g); });
+  return out;
+}
+function importFiles(files) {
+  Promise.all(files.map(f => f.arrayBuffer().then(b => { try { return parseSheetFile(f.name, b); } catch (e) { return { file: f.name, people: [], error: e.message }; } }))).then(review);
+}
+function review(pfs) {
+  const cOpts = v => opts(S.contributors.map(c => c.name), v, 'Choose who sent this…');
+  let html = '<h2>Review the import</h2><p class="hint">Nothing changes until you press Import. New people come in as Approved; uncheck anyone you want to leave out.</p>';
+  pfs.forEach((pf, i) => {
+    html += `<div class="rev" data-i="${i}"><h3><span>${esc(pf.file)}</span><small>${pf.people.length} people found</small></h3>`;
+    if (pf.error) { html += `<div class="warnbox">${esc(pf.error)}</div></div>`; return; }
+    html += `<label class="f" style="max-width:320px"><span>From</span><select data-c="${i}">${cOpts(pf.contributor)}</select></label><div data-body="${i}"></div></div>`;
+  });
+  html += '<div class="foot"><span class="l hint" id="rvSum"></span><button class="btn ghost" data-close>Cancel</button><button class="btn" id="rvGo">Import</button></div>';
+  const { d, close } = dialog(html);
+  const A = [];
+  const draw = i => {
+    const pf = pfs[i], box = d.querySelector(`[data-body="${i}"]`); if (!box) return;
+    if (!pf.contributor) { box.innerHTML = '<p class="hint">Choose who this list is from to see what it adds.</p>'; A[i] = null; sum(); return; }
+    const pending = []; A.slice(0, i).forEach((a0, k) => a0 && a0.newHH.forEach(x => x.people.forEach(y => pending.push({ first: y.p.first, last: y.p.last, contributor: pfs[k].contributor, pendingSrc: y.src, file: pfs[k].file }))));
+    const a = A[i] = analyze(pf, pending); let h = '';
+    const np = a.newHH.reduce((s, x) => s + x.people.length, 0);
+    if (a.newHH.length) {
+      h += `<div class="grp">New · ${np} people in ${a.newHH.length} households</div>`;
+      a.newHH.forEach((x, j) => h += `<label class="ck"><input type="checkbox" data-new="${j}" checked><span><b>${esc(envName(x.people.map(y => ({ ...y.p, approval: 'Approved' }))) || x.people.map(y => y.p.first + ' ' + y.p.last).join(', '))}</b>${x.joinHH ? ' <span class="tag">joins existing household</span>' : ''}<br><span class="hint">${esc(x.people.map(y => (y.p.first + ' ' + y.p.last).trim() + (y.p.age === 'Child' ? ' (child)' : '')).join(' · '))}${x.addr.street ? ' — ' + esc([x.addr.street, x.addr.city, x.addr.state].filter(Boolean).join(', ')) : ''}</span></span></label>`);
+    }
+    if (a.dups.length) {
+      h += `<div class="grp">Already on the list · ${a.dups.length}</div>`;
+      a.dups.forEach((x, j) => h += `<label class="ck"><input type="checkbox" data-dup="${j}"><span><b>${esc(x.p.first + ' ' + x.p.last)}</b> <span class="why">looks like ${esc(x.g.first + ' ' + x.g.last)}, ${x.g.pendingSrc ? 'also in ' + esc(x.g.file) : 'already listed by ' + esc(x.g.contributor || 'someone')}</span><br><span class="hint">Left unchecked, they're linked to the existing person and not added twice. Check to add them as a separate person.</span></span></label>`);
+    }
+    if (a.changes.length) {
+      h += `<div class="grp">Changed since last time · ${a.changes.length}</div>`;
+      a.changes.forEach((x, j) => h += `<label class="ck"><input type="checkbox" data-chg="${j}" checked><span><b>${esc(x.g ? x.g.first + ' ' + x.g.last : (x.h.name || x.h.id))}</b> · ${esc(x.f)}: <s class="hint">${esc(x.from || 'blank')}</s> → ${esc(x.to)}</span></label>`);
+    }
+    if (a.missing.length) {
+      h += `<div class="grp">No longer in their file · ${a.missing.length}</div>`;
+      a.missing.forEach((g, j) => h += `<label class="ck"><input type="checkbox" data-mis="${j}"><span><b>${esc(g.first + ' ' + g.last)}</b> <span class="hint">check to remove from the master; unchecked keeps them</span></span></label>`);
+    }
+    if (!h) h = '<p class="hint">Nothing new: everyone in this file is already on the master list.</p>';
+    box.innerHTML = h; sum();
+  };
+  const sum = () => { let n = 0; A.forEach((a, i) => { if (!a) return; d.querySelectorAll(`[data-i="${i}"] [data-new]`).forEach(c => { if (c.checked) n += a.newHH[+c.dataset.new].people.length; }); d.querySelectorAll(`[data-i="${i}"] [data-dup]`).forEach(c => { if (c.checked) n++; }); }); d.querySelector('#rvSum').textContent = `${n} ${n === 1 ? "person" : "people"} will be added.`; };
+  const drawAll = () => pfs.forEach((pf, i) => draw(i));
+  pfs.forEach((pf, i) => { const s = d.querySelector(`[data-c="${i}"]`); if (s) s.onchange = () => { pf.contributor = s.value; drawAll(); }; });
+  drawAll();
+  d.addEventListener('change', e => { if (e.target.type === 'checkbox') sum(); });
+  d.querySelector('#rvGo').onclick = () => {
+    let added = 0, linked = 0, changed = 0, removed = 0;
+    A.forEach((a, i) => {
+      if (!a) return; const pf = pfs[i], c = pf.contributor, root = d.querySelector(`[data-i="${i}"]`);
+      const on = (attr, j) => { const el = root.querySelector(`[data-${attr}="${j}"]`); return el && el.checked; };
+      a.changes.forEach((x, j) => { if (!on('chg', j)) return; changed++; if (x.g) x.g[x.k] = x.to; else Object.assign(x.h, { street: x.addr.street || '', city: x.addr.city || '', state: x.addr.state || '', zip: x.addr.zip || '' }); });
+      a.missing.forEach((g, j) => { if (on('mis', j)) { S.guests = S.guests.filter(x => x !== g); removed++; } });
+      const mkGuest = (p, src, hh) => { const g = { id: nextId(S.guests, 'G'), hh, first: p.first, last: p.last, age: p.age, contributor: c, side: sideOf(c), approval: 'Approved', rsvp: 'Awaiting', meal: '', diet: p.diet, role: 'Guest', email: p.email, phone: p.phone, how: p.how, notes: p.notes, src, alias: [] }; S.guests.push(g); added++; return g; };
+      const hhFor = new Map();
+      const newHHFor = x => { const [k, ps] = [...a.groups].find(([, ps]) => ps.includes(x.p)); let hid = hhFor.get(k); if (!hid) { const ad = ps.find(p => p.street) || {}; const h = { id: nextId(S.households, 'H'), name: '', contributor: c, street: ad.street || '', city: ad.city || '', state: ad.state || '', zip: ad.zip || '', std: '', inv: '', gift: '', ty: '', notes: '', src: c + '|' + k }; S.households.push(h); hid = h.id; hhFor.set(k, hid); } return hid; };
+      a.newHH.forEach((x, j) => {
+        if (!on('new', j)) return;
+        let hid = x.joinHH;
+        if (!hid) { const h = { id: nextId(S.households, 'H'), name: '', contributor: c, street: x.addr.street || '', city: x.addr.city || '', state: x.addr.state || '', zip: x.addr.zip || '', std: '', inv: '', gift: '', ty: '', notes: '', src: c + '|' + x.key }; S.households.push(h); hid = h.id; }
+        hhFor.set(x.key, hid);
+        x.people.forEach(y => mkGuest(y.p, y.src, hid));
+      });
+      a.dups.forEach((x, j) => {
+        if (on('dup', j)) mkGuest(x.p, x.src, newHHFor(x));
+        else { if (x.g.pendingSrc) { const real = S.guests.find(g => g.src === x.g.pendingSrc); if (!real) { mkGuest(x.p, x.src, newHHFor(x)); return; } x.g = real; } x.g.alias = (x.g.alias || []).concat(x.src); linked++; ['email', 'phone', 'diet'].forEach(f => { if (!x.g[f] && x.p[f]) x.g[f] = x.p[f]; }); }
+      });
+    });
+    tidy(); persist(); close(); render();
+    toast(`Imported: ${added} added${linked ? `, ${linked} matched to people already listed` : ''}${changed ? `, ${changed} updates` : ''}${removed ? `, ${removed} removed` : ''}. Remember to save to the workbook.`);
+  };
+}
+function tidy() {
+  const used = new Set(S.guests.map(g => g.hh));
+  S.households = S.households.filter(h => used.has(h.id));
+  S.households.forEach(h => { if (!h.name || h.autoName) { h.name = envName(members(h)); h.autoName = true; } });
+}
+
+// ---------- duplicates ----------
+function findDups() {
+  const dis = new Set(S.dismissed), out = [];
+  const byName = new Map();
+  S.guests.forEach(g => { if (isPlaceholder(g)) return; const k = nameKey(g); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(g); });
+  byName.forEach(gs => { for (let i = 0; i < gs.length; i++) for (let j = i + 1; j < gs.length; j++) { const k = [gs[i].id, gs[j].id].sort().join('~'); if (!dis.has(k)) out.push({ type: 'person', a: gs[i], b: gs[j], key: k }); } });
+  const byAddr = new Map();
+  S.households.forEach(h => { if (!h.street) return; const k = norm(h.street) + '|' + norm(h.zip || h.city); if (!byAddr.has(k)) byAddr.set(k, []); byAddr.get(k).push(h); });
+  byAddr.forEach(hs => { for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) { const k = [hs[i].id, hs[j].id].sort().join('~'); if (!dis.has(k)) out.push({ type: 'household', a: hs[i], b: hs[j], key: k }); } });
+  return out;
+}
+function mergePeople(keep, drop) {
+  G_COLS.forEach(k => { if (!keep[k] && drop[k]) keep[k] = drop[k]; });
+  keep.alias = [...new Set((keep.alias || []).concat(drop.src ? [drop.src] : [], drop.alias || []))];
+  S.guests = S.guests.filter(g => g !== drop);
+}
+function mergeHouseholds(keep, drop) {
+  members(drop).forEach(g => { const twin = members(keep).find(x => nameKey(x) === nameKey(g) && !isPlaceholder(g)); if (twin) mergePeople(twin, g); else g.hh = keep.id; });
+  H_COLS.forEach(k => { if (!keep[k] && drop[k]) keep[k] = drop[k]; });
+}
+function dupDialog() {
+  const list = findDups();
+  const desc = (x, t) => t === 'person' ? `<b>${esc(x.first + ' ' + x.last)}</b><br><span class="hint">${esc(x.contributor)} · ${esc((hhOf(x.hh) || {}).name || '')}<br>${esc([x.email, x.phone].filter(Boolean).join(' · '))}</span>` : `<b>${esc(x.name || x.id)}</b><br><span class="hint">${esc(x.contributor)} · ${esc([x.street, x.city].filter(Boolean).join(', '))}<br>${esc(members(x).map(g => g.first).join(', '))}</span>`;
+  let h = `<h2>Possible duplicates</h2><p class="hint">Matches by the same name, or households at the same address. Merging keeps the left one and fills its blanks from the right one.</p>`;
+  if (!list.length) h += '<p>No possible duplicates. 🎉</p>';
+  list.forEach((p, i) => h += `<div class="pair" data-i="${i}"><div>${desc(p.a, p.type)}</div><div>${desc(p.b, p.type)}</div><div class="acts"><span class="tag">${p.type === 'person' ? 'same name' : 'same address'}</span><button class="btn sm" data-m="${i}">Merge</button><button class="btn ghost sm" data-s="${i}">Swap sides</button><button class="btn ghost sm" data-n="${i}">Not a duplicate</button></div></div>`);
+  h += '<div class="foot"><button class="btn" data-close>Done</button></div>';
+  const { d, close } = dialog(h, 'narrow');
+  d.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +(b.dataset.m ?? b.dataset.s ?? b.dataset.n); const p = list[i]; if (!p) return;
+    if ('s' in b.dataset) { [p.a, p.b] = [p.b, p.a]; const box = b.closest('.pair').children; box[0].innerHTML = desc(p.a, p.type); box[1].innerHTML = desc(p.b, p.type); return; }
+    if ('m' in b.dataset) { if (p.type === 'person') mergePeople(p.a, p.b); else mergeHouseholds(p.a, p.b); }
+    if ('n' in b.dataset) S.dismissed.push(p.key);
+    tidy(); persist(); close(); render(); dupDialog();
+  });
+}
+
+// ---------- household editor ----------
+function editHH(id) {
+  const isNew = !id;
+  const h = isNew ? { id: nextId(S.households, 'H'), name: '', contributor: S.contributors[0] ? S.contributors[0].name : '', street: '', city: '', state: '', zip: '', std: '', inv: '', gift: '', ty: '', notes: '', src: '', autoName: true } : JSON.parse(JSON.stringify(hhOf(id)));
+  let ms = isNew ? [] : JSON.parse(JSON.stringify(members(hhOf(id))));
+  if (!ms.length) ms.push(newMember(h));
+  const cNames = S.contributors.map(c => c.name);
+  const { d, close } = dialog(`<h2>${isNew ? 'Add a household' : 'Edit household'}</h2>
+  <div class="fields" style="grid-template-columns:2fr 1fr"><label class="f"><span>Envelope name <button type="button" class="chip" id="eAuto" style="min-height:24px;padding:1px 8px;font-size:11px">auto</button></span><input id="eName" value="${esc(h.name)}"></label>
+  <label class="f"><span>From</span><select id="eC">${opts(cNames, h.contributor)}</select></label></div>
+  <div class="addr" style="margin-top:8px"><label class="f"><span>Street</span><input data-h="street" value="${esc(h.street)}"></label><label class="f"><span>City</span><input data-h="city" value="${esc(h.city)}"></label><label class="f"><span>State</span><input data-h="state" value="${esc(h.state)}"></label><label class="f"><span>ZIP</span><input data-h="zip" value="${esc(h.zip)}" inputmode="numeric"></label></div>
+  <h3>People</h3><div class="scroll"><table class="mtab"><thead><tr><th>First</th><th>Last</th><th>Age</th><th>Approval</th><th>RSVP</th><th>Meal</th><th>Dietary needs</th><th></th></tr></thead><tbody id="eM"></tbody></table></div>
+  <button class="btn ghost sm" type="button" id="eAdd" style="margin-top:8px">+ Add person</button> <button class="btn ghost sm" type="button" id="eGuest" style="margin-top:8px">+ Add a plus-one</button>
+  <h3>Mail &amp; gifts</h3><div class="fields"><label class="f"><span>Save-the-date sent</span><input type="date" data-h="std" value="${esc(h.std)}"></label><label class="f"><span>Invitation sent</span><input type="date" data-h="inv" value="${esc(h.inv)}"></label><label class="f"><span>Gift</span><input data-h="gift" value="${esc(h.gift)}"></label><label class="f"><span>Thank-you sent</span><input type="date" data-h="ty" value="${esc(h.ty)}"></label></div>
+  <label class="f" style="margin-top:8px"><span>Notes</span><input data-h="notes" value="${esc(h.notes)}"></label>
+  <div class="foot">${isNew ? '' : '<button class="btn warn l" id="eDel">Delete household</button>'}<button class="btn ghost" data-close>Cancel</button><button class="btn" id="eSave">Save</button></div>`);
+  const tb = d.querySelector('#eM');
+  const drawM = () => {
+    tb.innerHTML = ms.map((g, i) => `<tr data-i="${i}"><td><input data-g="first" value="${esc(g.first)}" placeholder="First"></td><td><input data-g="last" value="${esc(g.last)}" placeholder="Last"></td>
+      <td><select data-g="age">${opts(AGE, g.age)}</select></td><td><select data-g="approval">${opts(APPROVAL, g.approval)}</select></td><td><select data-g="rsvp">${opts(RSVP, g.rsvp)}</select></td>
+      <td><select data-g="meal">${opts(S.meals, g.meal, '—')}</select></td><td><input data-g="diet" value="${esc(g.diet)}"></td>
+      <td style="white-space:nowrap"><button class="x" type="button" data-more title="More details">⋯</button><button class="x" type="button" data-rm title="Remove">×</button></td></tr>
+      <tr class="more" data-i="${i}" ${g._open ? '' : 'hidden'}><td colspan="8"><div class="fields"><label class="f"><span>Role</span><select data-g="role">${opts(ROLES, g.role || 'Guest')}</select></label><label class="f"><span>Email</span><input data-g="email" value="${esc(g.email)}"></label><label class="f"><span>Phone</span><input data-g="phone" value="${esc(g.phone)}"></label><label class="f"><span>How we know them</span><input data-g="how" value="${esc(g.how)}"></label><label class="f"><span>Notes</span><input data-g="notes" value="${esc(g.notes)}"></label></div></td></tr>`).join('');
+  };
+  drawM();
+  const nameEl = d.querySelector('#eName');
+  const autoName = () => { if (h.autoName) nameEl.value = envName(ms); };
+  autoName();
+  nameEl.oninput = () => h.autoName = !nameEl.value;
+  d.querySelector('#eAuto').onclick = () => { h.autoName = true; autoName(); };
+  tb.addEventListener('input', e => { const t = e.target, i = +t.closest('tr').dataset.i; if (t.dataset.g) { ms[i][t.dataset.g] = t.value; autoName(); } });
+  tb.addEventListener('change', e => { const t = e.target, i = +t.closest('tr').dataset.i; if (t.dataset.g) { ms[i][t.dataset.g] = t.value; autoName(); } });
+  tb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.closest('tr').dataset.i;
+    if ('more' in b.dataset) { ms[i]._open = !ms[i]._open; drawM(); }
+    if ('rm' in b.dataset) { if (ms.length === 1) return alert('A household needs at least one person. Use Delete household instead.'); ms.splice(i, 1); drawM(); autoName(); } });
+  d.querySelector('#eAdd').onclick = () => { ms.push(newMember(h, { last: (ms[0] || {}).last || '' })); drawM(); tb.querySelector(`tr[data-i="${ms.length - 1}"] input`).focus(); };
+  d.querySelector('#eGuest').onclick = () => { ms.push(newMember(h, { first: 'Guest', last: 'of ' + ((ms[0] || {}).first || '') + ' ' + (((ms[0] || {}).last || '')[0] || '') + '.' })); drawM(); autoName(); };
+  const del = d.querySelector('#eDel'); if (del) del.onclick = () => sure(del, 'Tap again to delete', () => { S.guests = S.guests.filter(g => g.hh !== h.id); tidy(); persist(); close(); render(); });
+  d.querySelector('#eSave').onclick = () => {
+    ms = ms.filter(g => g.first || g.last); if (!ms.length) return alert('Add at least one person with a name.');
+    d.querySelectorAll('[data-h]').forEach(el => h[el.dataset.h] = el.value.trim());
+    h.contributor = d.querySelector('#eC').value; h.name = nameEl.value.trim() || envName(ms);
+    ms.forEach(g => { delete g._open; g.contributor = h.contributor; g.side = sideOf(h.contributor); g.hh = h.id; });
+    const ids = new Set(ms.map(g => g.id));
+    S.guests = S.guests.filter(g => g.hh !== h.id || ids.has(g.id));
+    ms.forEach(g => { const i = S.guests.findIndex(x => x.id === g.id); if (i >= 0) S.guests[i] = g; else S.guests.push(g); });
+    const hi = S.households.findIndex(x => x.id === h.id); if (hi >= 0) S.households[hi] = h; else S.households.push(h);
+    tidy(); persist(); close(); render();
+  };
+  if (isNew) setTimeout(() => tb.querySelector('input').focus(), 30);
+}
+function newMember(h, o) { return Object.assign({ id: uniqueGid(), hh: h.id, first: '', last: '', age: 'Adult', contributor: h.contributor, side: sideOf(h.contributor), approval: 'Approved', rsvp: 'Awaiting', meal: '', diet: '', role: 'Guest', email: '', phone: '', how: '', notes: '', src: '', alias: [] }, o || {}); }
+const reserved = new Set();
+function uniqueGid() { let n = 0; S.guests.forEach(g => { const v = parseInt(String(g.id).replace(/\D/g, '')); if (v > n) n = v; }); reserved.forEach(v => { if (v > n) n = v; }); reserved.add(n + 1); return 'G' + String(n + 1).padStart(4, '0'); }
+
+// ---------- contributors & allotments ----------
+function allotDialog() {
+  const { d, close } = dialog(`<h2>Contributors &amp; allotments</h2><p class="hint">Allotments count people, and only Approved guests count toward them. Leave blank for no limit.</p>
+  <table class="mtab"><thead><tr><th>Contributor</th><th>Side</th><th>Allotment</th><th></th></tr></thead><tbody id="cB"></tbody></table>
+  <button class="btn ghost sm" id="cAdd" style="margin-top:8px">+ Add contributor</button>
+  <div class="foot"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="cSave">Save</button></div>`, 'narrow');
+  const rows = S.contributors.map(c => ({ ...c, old: c.name }));
+  const draw = () => d.querySelector('#cB').innerHTML = rows.map((c, i) => `<tr data-i="${i}"><td><input data-k="name" value="${esc(c.name)}"></td><td><select data-k="side">${opts(['Evan', 'Auburn', 'Both'], c.side)}</select></td><td><input data-k="allot" inputmode="numeric" value="${esc(c.allot)}" style="width:90px"></td><td><button class="x" data-rm>×</button></td></tr>`).join('');
+  draw();
+  d.querySelector('#cB').addEventListener('input', e => { const t = e.target; rows[+t.closest('tr').dataset.i][t.dataset.k] = t.value; });
+  d.querySelector('#cB').addEventListener('click', e => { if (e.target.dataset.rm == null) return; const i = +e.target.closest('tr').dataset.i; if (S.guests.some(g => g.contributor === rows[i].old)) return alert('Guests are still assigned to this contributor. Move them first.'); rows.splice(i, 1); draw(); });
+  d.querySelector('#cAdd').onclick = () => { if (rows.length >= 10) return alert('The workbook has room for 10 contributors.'); rows.push({ name: '', side: 'Both', allot: '' }); draw(); };
+  d.querySelector('#cSave').onclick = () => {
+    const clean = rows.filter(r => r.name.trim()).map(r => ({ name: r.name.trim(), side: r.side, allot: String(r.allot).replace(/\D/g, ''), old: r.old }));
+    clean.forEach(r => { if (r.old && r.old !== r.name) { S.guests.forEach(g => { if (g.contributor === r.old) g.contributor = r.name; }); S.households.forEach(h => { if (h.contributor === r.old) h.contributor = r.name; }); } });
+    S.contributors = clean.map(({ old, ...r }) => r); S.guests.forEach(g => g.side = sideOf(g.contributor)); persist(); close(); render();
+  };
+}
+
+// ---------- exports ----------
+const csv = rows => rows.map(r => r.map(v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\n');
+const approvedHH = () => S.households.filter(h => members(h).some(g => g.approval === 'Approved'));
+function exportLabels() {
+  const rows = [['Envelope name', 'Street', 'City', 'State', 'ZIP', 'Contributor']];
+  approvedHH().sort((a, b) => sortKey(a).localeCompare(sortKey(b))).forEach(h => rows.push([h.name || envName(members(h)), h.street, h.city, h.state, h.zip, h.contributor]));
+  EA.download('address-labels.csv', csv(rows), 'text/csv'); toast(`Exported ${rows.length - 1} addresses.`);
+}
+function exportCaterer() {
+  const att = S.guests.filter(g => g.approval === 'Approved' && g.rsvp === 'Attending').sort((a, b) => (a.last + a.first).localeCompare(b.last + b.first));
+  const rows = [['Last name', 'First name', 'Adult or child', 'Meal', 'Dietary needs']];
+  att.forEach(g => rows.push([g.last, g.first, g.age, g.meal || '(not chosen)', g.diet]));
+  rows.push([], ['Meal totals']);
+  S.meals.concat(['(not chosen)']).forEach(m => { const n = att.filter(g => (g.meal || '(not chosen)') === m).length; if (n) rows.push([m, n]); });
+  rows.push(['Children', att.filter(g => g.age === 'Child').length], ['With dietary needs', att.filter(g => g.diet).length], ['Total attending', att.length]);
+  EA.download('caterer-meal-list.csv', csv(rows), 'text/csv');
+}
+function exportAll() {
+  const rows = [['Guest ID', 'Household ID', 'Envelope name', 'First name', 'Last name', 'Adult or child', 'Contributor', 'Side', 'Approval', 'RSVP', 'Meal', 'Dietary needs', 'Role', 'Email', 'Phone', 'Street', 'City', 'State', 'ZIP']];
+  S.guests.slice().sort((a, b) => (a.last + a.first).localeCompare(b.last + b.first)).forEach(g => { const h = hhOf(g.hh) || {}; rows.push([g.id, g.hh, h.name, g.first, g.last, g.age, g.contributor, sideOf(g.contributor), g.approval, g.rsvp, g.meal, g.diet, g.role, g.email, g.phone, h.street, h.city, h.state, h.zip]); });
+  EA.download('guest-list.csv', csv(rows), 'text/csv');
+}
+function moreMenu(btn) {
+  const { d, close } = dialog(`<h2>More</h2><div style="display:grid;gap:8px">
+  <button class="btn ghost" data-a="allot">Contributors &amp; allotments</button>
+  <button class="btn ghost" data-a="dups">Find possible duplicates <span class="pill">${findDups().length}</span></button>
+  <button class="btn ghost" data-a="labels">Export address labels (CSV)</button>
+  <button class="btn ghost" data-a="cater">Export caterer meal list (CSV)</button>
+  <button class="btn ghost" data-a="all">Export everyone (CSV)</button>
+  <button class="btn ghost" data-a="seat">Open the seating organizer</button>
+  <a class="btn ghost" href="../guest-files/Wedding-Master-Workbook.xlsx" download style="text-align:center">Download a blank master workbook</a>
+  <div class="hint" style="margin-top:6px">Blank guest templates to send out:</div>
+  ${S.contributors.slice(0, 4).map(c => `<a class="btn ghost sm" style="text-align:center" download href="../guest-files/Guest-List-${encodeURIComponent(c.name.replace(/ /g, '-'))}.xlsx">Template · ${esc(c.name)}</a>`).join('')}
+  <button class="btn warn" data-a="clear" style="margin-top:8px">Clear this browser's copy</button></div>
+  <div class="foot"><button class="btn" data-close>Close</button></div>`, 'narrow');
+  d.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a === 'clear') return sure(b, S.dirty ? 'Unsaved changes will be lost. Tap again' : 'Tap again to clear', () => { S = blank(); handle = null; idbSet(null); persist(false); close(); render(); });
+    close();
+    ({ allot: allotDialog, dups: dupDialog, labels: exportLabels, cater: exportCaterer, all: exportAll, seat: () => { location.href = 'seating.html'; } })[a]();
+  });
+}
+
+// ---------- render ----------
+let toastT;
+function toast(t) { let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:90;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.2)'; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 5000); }
+const sortKey = h => { const m = members(h)[0] || {}; return (m.last || h.name || '').toLowerCase() + ' ' + (m.first || '').toLowerCase(); };
+function stats() {
+  const ap = S.guests.filter(g => g.approval === 'Approved');
+  return { hh: approvedHH().length, ap: ap.length, kids: ap.filter(g => g.age === 'Child').length, att: ap.filter(g => g.rsvp === 'Attending').length, dec: ap.filter(g => g.rsvp === 'Declined').length, wait: ap.filter(g => g.rsvp === 'Awaiting').length, may: S.guests.filter(g => g.approval === 'Maybe').length, exp: ap.filter(g => g.rsvp !== 'Declined').length };
+}
+function render() {
+  const st = $('#status');
+  st.className = 'status ' + (S.file ? (S.dirty ? 'dirty' : 'clean') : '');
+  st.innerHTML = S.file ? `<span class="dot"></span><span>${esc(S.file.name)}</span><span class="saved">${S.dirty ? 'Changes not saved to the workbook yet' : 'Saved ' + fmtTime(S.savedAt)}</span>${!canFS ? '<span class="pill warn">This browser saves a new copy each time. Chrome or Edge can save straight to the file.</span>' : ''}` : (S.guests.length ? '<span class="dot"></span><span class="saved">Not connected to a workbook. Open the master to save this list into it.</span>' : '');
+  $('#bSave').disabled = !S.file; $('#bSave').textContent = S.file && S.dirty ? 'Save to workbook •' : 'Save to workbook';
+  const m = $('#main');
+  if (!S.file && !S.guests.length) {
+    m.innerHTML = `<div class="empty">
+    <div class="card"><div class="kicker">Step 1</div><h3>Send out the templates</h3><p>Each contributor fills in their own guest file: one row per person, with a household number for people who share an address.</p>${S.contributors.map(c => `<a class="btn ghost sm" style="margin:0 6px 6px 0" download href="../guest-files/Guest-List-${encodeURIComponent(c.name.replace(/ /g, '-'))}.xlsx">${esc(c.name)}</a>`).join('')}</div>
+    <div class="card"><div class="kicker">Step 2</div><h3>Open the master workbook</h3><p>Keep it in the same folder as the returned files. The Guest Manager reads its guest tabs and saves back to them. Budget and payments stay as you left them.</p><button class="btn sm" id="eOpen">Open master workbook</button> <a class="btn ghost sm" download href="../guest-files/Wedding-Master-Workbook.xlsx">Download a blank one</a></div>
+    <div class="card"><div class="kicker">Step 3</div><h3>Import and review</h3><p>Import the returned files, all at once or as they arrive. You'll see who's new, possible duplicates and changes before anything is added.</p><button class="btn ghost sm" id="eImp">Import guest files</button></div></div>
+    <div class="write" style="margin-top:14px">Use <b>Chrome or Edge</b> on the laptop so <b>Save</b> writes straight to the workbook. Close the workbook in Excel before saving here.</div>`;
+    $('#eOpen').onclick = openMaster; $('#eImp').onclick = () => pickFile($('#fImport'), importFiles);
+    return;
+  }
+  const s = stats();
+  const hasAllot = S.contributors.some(c => c.allot !== '' && c.allot != null);
+  let h = '<div class="allot">' + S.contributors.map(c => {
+    const ap = S.guests.filter(g => g.contributor === c.name && g.approval === 'Approved').length, may = S.guests.filter(g => g.contributor === c.name && g.approval === 'Maybe').length;
+    const lim = parseInt(c.allot); const pct = lim ? Math.min(100, ap / lim * 100) : 0;
+    const cls = lim && ap > lim ? 'over' : lim && ap >= lim * .9 ? 'near' : '';
+    return `<div class="a ${cls}"><small>${esc(c.name)}</small><div><b>${ap}</b>${lim ? ` <small>of ${lim}</small>` : ' <small>approved</small>'}${may ? ` <small>· +${may} maybe</small>` : ''}</div>${lim ? `<div class="meter"><i style="width:${pct}%"></i></div>` : ''}${cls === 'over' ? `<small style="color:var(--warn)">${ap - lim} over</small>` : ''}</div>`;
+  }).join('') + `</div>${hasAllot ? '' : '<p class="hint" style="margin:-4px 0 10px">Set allotments under More → Contributors &amp; allotments.</p>'}`;
+  h += `<div class="counts"><div><b>${s.hh}</b><span>households</span></div><div><b>${s.ap}</b><span>people approved${s.kids ? ` · ${s.kids} kids` : ''}</span></div><div><b>${s.att}</b><span>attending</span></div><div><b>${s.dec}</b><span>declined</span></div><div><b>${s.wait}</b><span>awaiting reply</span></div><div><b>${s.exp}</b><span>expected guests</span></div><div><b>${s.may}</b><span>maybe</span></div></div>`;
+  h += `<div class="filters"><input type="search" id="q" placeholder="Search names, addresses, notes" value="${esc(F.q)}">
+   <select id="fc">${opts(S.contributors.map(c => c.name), F.contributor, 'Everyone')}</select>
+   <select id="fa"><option value="active"${F.approval === 'active' ? ' selected' : ''}>Approved &amp; maybe</option>${APPROVAL.map(a => `<option${F.approval === a ? ' selected' : ''}>${a}</option>`).join('')}<option value="all"${F.approval === 'all' ? ' selected' : ''}>All, incl. not invited</option></select>
+   <select id="fr">${opts(RSVP, F.rsvp, 'Any RSVP')}</select>
+   <button class="chip${F.nomeal ? ' on' : ''}" id="fm">No meal yet</button><button class="chip${F.noaddr ? ' on' : ''}" id="fd">No address</button></div>
+   <div class="bulk" id="bulk"></div><div class="scroll"><table class="hh"><thead><tr><th style="width:30px"><input type="checkbox" id="ckAll" aria-label="Select all"></th><th>Household</th><th>From</th><th>Address</th><th>People</th><th>RSVP &amp; meals</th></tr></thead><tbody id="tb"></tbody></table></div><p class="hint" id="cnt"></p>`;
+  m.innerHTML = h;
+  const q = $('#q'); q.oninput = () => { F.q = q.value; drawRows(); };
+  $('#fc').onchange = e => { F.contributor = e.target.value; drawRows(); };
+  $('#fa').onchange = e => { F.approval = e.target.value; drawRows(); };
+  $('#fr').onchange = e => { F.rsvp = e.target.value; drawRows(); };
+  $('#fm').onclick = e => { F.nomeal = !F.nomeal; e.target.classList.toggle('on'); drawRows(); };
+  $('#fd').onclick = e => { F.noaddr = !F.noaddr; e.target.classList.toggle('on'); drawRows(); };
+  $('#ckAll').onchange = e => { visible.forEach(h => e.target.checked ? sel.add(h.id) : sel.delete(h.id)); drawRows(); };
+  drawRows();
+}
+let visible = [];
+function drawRows() {
+  const qq = norm(F.q);
+  visible = S.households.filter(h => {
+    const ms = members(h);
+    if (F.contributor && h.contributor !== F.contributor) return false;
+    if (F.approval === 'active' && !ms.some(g => g.approval !== 'Not invited')) return false;
+    if (APPROVAL.includes(F.approval) && !ms.some(g => g.approval === F.approval)) return false;
+    if (F.rsvp && !ms.some(g => g.rsvp === F.rsvp && g.approval === 'Approved')) return false;
+    if (F.nomeal && !ms.some(g => g.approval === 'Approved' && g.rsvp === 'Attending' && !g.meal)) return false;
+    if (F.noaddr && h.street) return false;
+    if (qq && !norm([h.name, h.street, h.city, h.notes, ...ms.map(g => [g.first, g.last, g.email, g.notes, g.diet].join(' '))].join(' ')).includes(qq)) return false;
+    return true;
+  }).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+  const tag = g => { const c = g.approval === 'Not invited' ? 'not' : g.approval === 'Maybe' ? 'may' : g.rsvp === 'Attending' ? 'att' : g.rsvp === 'Declined' ? 'dec' : ''; return `<span class="tag ${c}">${esc(g.first)}${g.age === 'Child' ? ' ·child' : ''}${g.approval === 'Maybe' ? ' ·maybe' : ''}${g.rsvp === 'Attending' && g.meal ? ' ·' + esc(g.meal) : ''}${g.rsvp === 'Declined' ? ' ·declined' : ''}</span>`; };
+  $('#tb').innerHTML = visible.map(h => {
+    const ms = members(h), ap = ms.filter(g => g.approval === 'Approved');
+    const dim = !ap.length;
+    return `<tr class="row${dim ? ' dim' : ''}" data-id="${h.id}"><td><input type="checkbox" data-ck="${h.id}" ${sel.has(h.id) ? 'checked' : ''} aria-label="Select"></td>
+    <td><div class="nm">${esc(h.name || envName(ms) || '(no name)')}</div><div class="mem">${esc(ms.map(g => (g.first + ' ' + g.last).trim()).join(', '))}</div></td>
+    <td>${esc(h.contributor)}</td><td>${h.street ? esc(h.street) + '<div class="mem">' + esc([h.city, h.state, h.zip].filter(Boolean).join(' ')) + '</div>' : '<span class="pill warn">no address</span>'}</td>
+    <td>${ap.length}${ap.length !== ms.length ? ` <span class="hint">of ${ms.length}</span>` : ''}</td><td>${ms.map(tag).join('')}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="hint" style="padding:18px">No households match these filters.</td></tr>';
+  $('#cnt').textContent = `Showing ${visible.length} of ${S.households.length} households. Click a row to edit it.`;
+  $('#tb').onclick = e => { if (e.target.matches('[data-ck]')) { const id = e.target.dataset.ck; e.target.checked ? sel.add(id) : sel.delete(id); bulk(); return; } const tr = e.target.closest('tr.row'); if (tr) editHH(tr.dataset.id); };
+  bulk();
+}
+function bulk() {
+  [...sel].forEach(id => { if (!hhOf(id)) sel.delete(id); });
+  const b = $('#bulk'); if (!b) return;
+  b.classList.toggle('on', sel.size > 0);
+  b.innerHTML = `<b>${sel.size} selected</b> · set everyone in them to <button class="btn sm" data-b="Approved">Approved</button><button class="btn ghost sm" data-b="Maybe">Maybe</button><button class="btn ghost sm" data-b="Not invited">Not invited</button><button class="chip" data-b="">Clear selection</button>`;
+  b.onclick = e => { const v = e.target.dataset.b; if (v == null) return; if (v) { S.guests.forEach(g => { if (sel.has(g.hh)) g.approval = v; }); tidy(); persist(); } sel.clear(); render(); };
+}
+
+$('#bOpen').onclick = openMaster;
+$('#bSave').onclick = saveMaster;
+$('#bImport').onclick = () => pickFile($('#fImport'), importFiles);
+$('#bAdd').onclick = () => editHH(null);
+$('#bMore').onclick = e => moreMenu(e.target);
+window.addEventListener('beforeunload', e => { if (S.dirty && S.file) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('storage', e => { if (e.key && e.key.endsWith(KEY)) { S = Object.assign(blank(), EA.load(KEY, {})); render(); } });
+EA.header({ print: false });
+render();
+</script>
+</body></html>

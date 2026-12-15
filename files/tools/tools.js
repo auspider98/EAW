@@ -62,6 +62,32 @@
     window.addEventListener('load', send); send();
   };
 
+
+  // Guest Manager counts (same browser), for calculators that need headcounts.
+  EA.gmCounts = () => {
+    const M = EA.load('guest-manager', null);
+    if (!M || !Array.isArray(M.guests) || !M.guests.length) return null;
+    const ap = M.guests.filter(g => g.approval === 'Approved'), exp = ap.filter(g => g.rsvp !== 'Declined');
+    const kid = g => g.age === 'Child';
+    return { approved: ap.length, kids: ap.filter(kid).length, expected: exp.length, expAdults: exp.filter(g => !kid(g)).length, expKids: exp.filter(kid).length,
+      attending: ap.filter(g => g.rsvp === 'Attending').length, declined: ap.filter(g => g.rsvp === 'Declined').length, awaiting: ap.filter(g => g.rsvp === 'Awaiting').length };
+  };
+  // Offer to fill fields from the Guest Manager. fill(counts) → { text, set: { fieldName: value } }
+  EA.gmOffer = fill => {
+    const top = document.querySelector('.top'); if (!top) return;
+    const c = EA.gmCounts(), box = document.createElement('div');
+    box.className = 'write'; box.style.margin = '0 0 14px';
+    if (!c) box.innerHTML = 'Once your guests are in the <a href="guests.html">Guest Manager</a>, this tool can fill in the counts for you.';
+    else {
+      const f = fill(c);
+      box.innerHTML = `<b>From the Guest Manager:</b> ${f.text} <button class="btn sm" type="button" style="margin-left:6px">Use these numbers</button>`;
+      box.querySelector('button').onclick = () => {
+        Object.entries(f.set).forEach(([k, v]) => { const el = document.querySelector(`[name="${k}"]`); if (el) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } });
+        box.querySelector('button').textContent = 'Filled in ✓';
+      };
+    }
+    top.after(box);
+  };
   EA.wedding = { date: '2028-06-03', a: 'Evan', b: 'Auburn' };
   window.EA = EA;
   document.addEventListener('DOMContentLoaded', EA.reportHeight);
